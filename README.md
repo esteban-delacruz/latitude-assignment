@@ -8,6 +8,8 @@ presentations, all driven by JSON.
 
 <img width="1251" height="758" alt="Capture" src="https://github.com/user-attachments/assets/4497ebc2-7ff7-4806-b597-bb0b715c58ed" />
 
+Loom Demo: https://www.loom.com/share/30da222fd3804fc5b1037a7dae847147
+
 ## Run it
 
 ```bash
