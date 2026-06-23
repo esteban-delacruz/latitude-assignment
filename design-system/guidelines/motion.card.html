@@ -1,0 +1,21 @@
+<!-- @dsCard group="Spacing" viewport="700x160" name="Motion" subtitle="Durations & easing — looped preview" -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" />
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  html,body{margin:0}
+  body{background:var(--bg-app);padding:18px;font-family:var(--font-mono)}
+  .r{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .k{font-size:10px;color:var(--text-muted);width:150px;flex:0 0 auto}
+  .track{flex:1;height:14px;background:var(--surface-sunken);border-radius:var(--radius-pill);position:relative;overflow:hidden}
+  .dot{position:absolute;top:1px;left:1px;width:12px;height:12px;border-radius:var(--radius-round);background:var(--accent);box-shadow:var(--glow-amber)}
+  @keyframes slide{0%{left:1px}50%{left:calc(100% - 13px)}100%{left:1px}}
+  .a1{animation:slide 2.4s var(--ease-soft) infinite}
+  .a2{animation:slide 2.4s var(--ease-out) infinite}
+  .a3{animation:slide 2.4s var(--ease-emph) infinite}
+</style></head>
+<body>
+  <div class="r"><span class="k">ease-soft · base 240ms</span><div class="track"><div class="dot a1"></div></div></div>
+  <div class="r"><span class="k">ease-out · slow 420ms</span><div class="track"><div class="dot a2"></div></div></div>
+  <div class="r"><span class="k">ease-emph · scene 700ms</span><div class="track"><div class="dot a3"></div></div></div>
+</body></html>

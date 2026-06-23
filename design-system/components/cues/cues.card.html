@@ -1,0 +1,54 @@
+<!-- @dsCard group="Components" viewport="700x340" name="Narrative & Cues" subtitle="CueChip kinds · NarrativeText variants" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../../styles.css" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>
+  html,body{margin:0}
+  body{background:var(--bg-app);color:var(--text-primary);font-family:var(--font-ui);padding:22px}
+  .lbl{font-size:var(--text-2xs);letter-spacing:var(--tracking-widest);text-transform:uppercase;color:var(--text-muted);font-weight:700;margin:0 0 10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .nar{display:flex;flex-direction:column;gap:16px;max-width:560px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+  const { CueChip, NarrativeText } = window.VignetteDesignSystem_e4f6d8;
+  function Demo(){
+    return (
+      <div>
+        <p className="lbl">Cue kinds</p>
+        <div className="row">
+          <CueChip label="smirks" kind="mannerism" />
+          <CueChip label="steps back" kind="movement" />
+          <CueChip label="voice tightens" kind="emotion" />
+          <CueChip label="offers a hand" kind="gesture" />
+          <CueChip label="lantern dims" kind="lighting" />
+          <CueChip label="distant thunder" kind="sound" />
+          <CueChip label="a long pause" kind="beat" />
+        </div>
+        <p className="lbl">Strong (filled)</p>
+        <div className="row">
+          <CueChip label="draws blade" kind="movement" strong />
+          <CueChip label="fury" kind="emotion" strong />
+          <CueChip label="blackout" kind="lighting" strong />
+        </div>
+        <p className="lbl">NarrativeText</p>
+        <div className="nar">
+          <NarrativeText>The lantern between them gutters. Neither moves to fix it.</NarrativeText>
+          <NarrativeText variant="aside">Outside, the rain finds the broken pane.</NarrativeText>
+          <NarrativeText variant="block">Later — the tide has turned.</NarrativeText>
+        </div>
+      </div>
+    );
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(<Demo />);
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+/* ============================================================
+ * Vignette — Color tokens
+ * A warm, candlelit, dramatic palette for visual-novel scenes.
+ * Base ramps (raw values) first, then semantic aliases.
+ * ============================================================ */
+
+:root {
+  /* --- Ink: warm near-black neutral ramp (backgrounds, borders) --- */
+  --ink-950: #100b07;   /* deepest scrim / scene letterbox */
+  --ink-900: #1a130c;   /* app background */
+  --ink-850: #221a11;   /* sunken surface */
+  --ink-800: #2b2117;   /* panel / card */
+  --ink-700: #3a2d20;   /* raised surface / strong border */
+  --ink-600: #4d3b29;   /* default border */
+  --ink-500: #6b5640;   /* subtle line / disabled fill */
+  --ink-400: #8a7359;   /* muted text */
+  --ink-300: #ab9275;   /* secondary text */
+
+  /* --- Paper: warm light tones (text on dark, parchment) --- */
+  --paper-200: #d8c8ad;
+  --paper-100: #ece0cb;
+  --paper-50:  #f6ecd9;  /* primary text on dark */
+
+  /* --- Amber: candlelight gold — primary accent / focus / highlight --- */
+  --amber-300: #f4d6a0;
+  --amber-400: #ecbe78;  /* primary accent */
+  --amber-500: #e0a851;
+  --amber-600: #c8862f;
+  --amber-700: #9c6620;
+
+  /* --- Ember: hot orange — actions, intensity, calls-to-act --- */
+  --ember-300: #ef9d6a;
+  --ember-400: #e57d40;
+  --ember-500: #cf5f2a;  /* primary action */
+  --ember-600: #ad4a1e;
+  --ember-700: #7c3315;
+
+  /* --- Speaker accents: per-character color coding in a scene --- */
+  --speaker-amber:  #ecbe78;  /* gold  */
+  --speaker-azure:  #6f93b8;  /* dusky blue */
+  --speaker-violet: #9a7bc0;  /* dusk violet */
+  --speaker-rose:   #cd8088;  /* muted rose */
+  --speaker-sage:   #94a866;  /* warm sage */
+  --speaker-teal:   #5f9a93;  /* slate teal */
+
+  /* --- Semantic status hues (kept warm so they sit in-world) --- */
+  --hue-success: #94a866;
+  --hue-warning: #e0a93f;
+  --hue-danger:  #d4503c;
+  --hue-info:    #6f93b8;
+
+  /* ==========================================================
+   * Semantic aliases — reference these in components
+   * ========================================================== */
+
+  /* Surfaces */
+  --bg-scene:        var(--ink-950);
+  --bg-app:          var(--ink-900);
+  --surface-sunken:  var(--ink-850);
+  --surface-card:    var(--ink-800);
+  --surface-raised:  var(--ink-700);
+  /* Dialogue & overlay panels float over scene art — translucent + blur */
+  --surface-dialogue: color-mix(in oklab, var(--ink-950) 78%, transparent);
+  --surface-overlay:  color-mix(in oklab, var(--ink-950) 88%, transparent);
+  --scrim:            color-mix(in oklab, var(--ink-950) 60%, transparent);
+
+  /* Borders */
+  --border-subtle:  color-mix(in oklab, var(--paper-50) 8%, transparent);
+  --border-default: var(--ink-600);
+  --border-strong:  var(--ink-700);
+  --border-accent:  color-mix(in oklab, var(--amber-400) 55%, transparent);
+
+  /* Text */
+  --text-primary:   var(--paper-50);
+  --text-secondary: var(--paper-200);
+  --text-muted:     var(--ink-400);
+  --text-narrative: var(--paper-100);   /* scene description body */
+  --text-on-accent: var(--ink-950);     /* text over amber/ember fills */
+  --text-disabled:  var(--ink-500);
+
+  /* Accent / action */
+  --accent:         var(--amber-400);
+  --accent-strong:  var(--amber-500);
+  --accent-soft:    color-mix(in oklab, var(--amber-400) 16%, transparent);
+  --action:         var(--ember-500);
+  --action-hover:   var(--ember-400);
+  --action-press:   var(--ember-600);
+  --action-soft:    color-mix(in oklab, var(--ember-500) 18%, transparent);
+
+  /* Focus ring */
+  --focus-ring:     color-mix(in oklab, var(--amber-400) 70%, transparent);
+
+  /* Status (surface tints + line colors) */
+  --success: var(--hue-success);
+  --warning: var(--hue-warning);
+  --danger:  var(--hue-danger);
+  --info:    var(--hue-info);
+}

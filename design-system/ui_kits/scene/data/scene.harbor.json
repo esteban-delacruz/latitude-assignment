@@ -1,0 +1,140 @@
+{
+  "$schema": "../scene.schema.md",
+  "id": "harbor-after",
+  "act": "Act II",
+  "title": "The Harbor, After",
+  "player": "sael",
+  "start": "b1",
+  "meters": [
+    { "id": "tension", "label": "Tension", "value": 34, "max": 100 }
+  ],
+  "characters": {
+    "riven": {
+      "name": "Riven",
+      "title": "Sellsword",
+      "accent": "amber",
+      "portraits": {
+        "default": "../../assets/characters/riven/default.png",
+        "intense": "../../assets/characters/riven/intense.png",
+        "whispering": "../../assets/characters/riven/whispering.png",
+        "command": "../../assets/characters/riven/command.png",
+        "blade": "../../assets/characters/riven/blade.png",
+        "wounded": "../../assets/characters/riven/wounded.png"
+      }
+    },
+    "sael": {
+      "name": "Sael",
+      "title": "You",
+      "accent": "azure",
+      "portraits": {}
+    }
+  },
+  "beats": [
+    {
+      "id": "b1",
+      "type": "narration",
+      "text": "Rain finds the broken windowpane and begins, patiently, to come in. The harbor lanterns gutter below. Riven has not turned from the glass since you opened the door.",
+      "next": "b2"
+    },
+    {
+      "id": "b2",
+      "type": "dialogue",
+      "speaker": "riven",
+      "portrait": "default",
+      "cues": [
+        { "label": "doesn't turn around", "kind": "mannerism" },
+        { "label": "rain on the glass", "kind": "sound" }
+      ],
+      "text": "You came back. After everything \u2014 after the harbor \u2014 you came back.",
+      "next": "b3"
+    },
+    {
+      "id": "b3",
+      "type": "dialogue",
+      "speaker": "riven",
+      "portrait": "intense",
+      "set": { "tension": 58 },
+      "cues": [
+        { "label": "turns, finally", "kind": "movement" },
+        { "label": "voice tightens", "kind": "emotion" }
+      ],
+      "text": "I told myself I'd know what to say if you ever walked through that door. And here you are. So say something. Anything.",
+      "next": "b4"
+    },
+    {
+      "id": "b4",
+      "type": "choice",
+      "speaker": "sael",
+      "prompt": "How do you answer?",
+      "options": [
+        {
+          "id": "truth",
+          "label": "\u201CThen let me say it. All of it, this time.\u201D",
+          "hint": "EMPATHY",
+          "tone": "neutral",
+          "goto": "b5_soft"
+        },
+        {
+          "id": "press",
+          "label": "\u201CYou knew what the seawall would cost. You let it fall.\u201D",
+          "hint": "PRESS \u00B7 risky",
+          "tone": "risk",
+          "effects": { "tension": 22 },
+          "goto": "b5_hard"
+        },
+        {
+          "id": "silence",
+          "label": "Cross the room. Say nothing yet.",
+          "tone": "bold",
+          "effects": { "tension": -8 },
+          "goto": "b5_soft"
+        }
+      ]
+    },
+    {
+      "id": "b5_soft",
+      "type": "dialogue",
+      "speaker": "riven",
+      "portrait": "whispering",
+      "set": { "tension": 40 },
+      "cues": [
+        { "label": "the breath goes out of her", "kind": "emotion" },
+        { "label": "lantern steadies", "kind": "lighting" }
+      ],
+      "text": "Don't be gentle with me. Not yet. I don't think I could stand it.",
+      "next": "b6"
+    },
+    {
+      "id": "b5_hard",
+      "type": "dialogue",
+      "speaker": "riven",
+      "portrait": "blade",
+      "set": { "tension": 88 },
+      "cues": [
+        { "label": "draws the blade", "kind": "movement", "strong": true },
+        { "label": "fury", "kind": "emotion", "strong": true }
+      ],
+      "text": "Say that again. Say it to my face, and we'll see which of us walks out of this room.",
+      "next": "b6"
+    },
+    {
+      "id": "b6",
+      "type": "dialogue",
+      "speaker": "riven",
+      "portrait": "wounded",
+      "set": { "tension": 52 },
+      "cues": [
+        { "label": "the anger leaves her", "kind": "emotion" },
+        { "label": "looks away", "kind": "mannerism" }
+      ],
+      "text": "\u2026I never doubted you'd come. That's the worst of it. Only that there'd be anything left of me when you did.",
+      "next": "b7"
+    },
+    {
+      "id": "b7",
+      "type": "narration",
+      "text": "The lantern between you steadies. Neither of you moves to fix the broken pane. For now, you let the rain come in.",
+      "next": null
+    }
+  ]
+}

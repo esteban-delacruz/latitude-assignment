@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/vignette-design-system-e4f6d83f-d6a2-4548-8e48-24670edd8d16/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/vignette-design-system-e4f6d83f-d6a2-4548-8e48-24670edd8d16/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/vignette-design-system-e4f6d83f-d6a2-4548-8e48-24670edd8d16/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/vignette-design-system-e4f6d83f-d6a2-4548-8e48-24670edd8d16/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/vignette-design-system-e4f6d83f-d6a2-4548-8e48-24670edd8d16/styles.css">
+  <script src="_ds/vignette-design-system-e4f6d83f-d6a2-4548-8e48-24670edd8d16/_ds_bundle.js"></script>
+  <style>
+    html,body{margin:0;height:100%;background:var(--bg-scene);-webkit-font-smoothing:antialiased;}
+    @keyframes vg-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @keyframes vg-fade{from{opacity:0}to{opacity:1}}
+    @keyframes vg-fade-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    @keyframes vg-caret{0%,49%{opacity:.7}50%,100%{opacity:0}}
+    @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+  </style>
+</helmet>
+
+<div style="position:fixed;inset:0;overflow:hidden;background:var(--bg-scene);color:var(--text-primary);font-family:var(--font-ui);">
+
+  <!-- Dynamic scene background -->
+  <div style="{{ bgStyle }}"></div>
+
+  <!-- Vignette edge-darkening scrim -->
+  <sc-if value="{{ showVignette }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;inset:0;background:var(--scrim-vignette);pointer-events:none;z-index:1;"></div>
+  </sc-if>
+
+  <!-- Character sprite layer (all chars always present) -->
+  {{ spriteLayer }}
+
+  <!-- Bottom protection scrim (stage layouts only) -->
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;left:0;right:0;bottom:0;height:52%;background:var(--scrim-bottom);pointer-events:none;z-index:2;"></div>
+  </sc-if>
+
+  <!-- Top chrome bar -->
+  <sc-if value="{{ showChrome }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:flex-start;justify-content:space-between;padding:clamp(14px,3vw,26px);gap:var(--space-4);">
+      <div style="display:flex;flex-direction:column;gap:var(--space-3);min-width:0;">
+        <sc-if value="{{ showTitle }}" hint-placeholder-val="{{ true }}">
+          <span style="font-family:var(--font-ui);font-weight:700;font-size:var(--text-2xs);letter-spacing:var(--tracking-widest);text-transform:uppercase;color:var(--text-muted);">{{ actLabel }}</span>
+        </sc-if>
+        <sc-if value="{{ showMeterTop }}" hint-placeholder-val="{{ false }}">
+          <div style="width:min(240px,42vw);">
+            <x-import component-from-global-scope="VignetteDesignSystem_e4f6d8.TensionMeter" value="{{ tension }}" label="Tension" hint-size="240px,28px"></x-import>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display:flex;gap:var(--space-2);flex:0 0 auto;align-items:center;">
+        {{ chromeButtons }}
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Director mode-switcher (always top-center) -->
+  <div style="position:absolute;top:clamp(14px,3vw,26px);left:50%;transform:translateX(-50%);z-index:20;">
+    {{ director }}
+  </div>
+
+  <!-- Vertical tension rail (spotlight mode only) -->
+  <sc-if value="{{ showMeterRail }}" hint-placeholder-val="{{ false }}">
+    {{ meterRail }}
+  </sc-if>
+
+  <!-- Stage + spotlight dock -->
+  <sc-if value="{{ isStageLayout }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;left:0;right:0;bottom:0;z-index:5;padding:clamp(14px,3vw,30px);display:flex;flex-direction:column;gap:var(--space-3);">
+      {{ beatContent }}
+    </div>
+  </sc-if>
+
+  <!-- Prose manuscript (narrative mode) -->
+  <sc-if value="{{ isProseLayout }}" hint-placeholder-val="{{ false }}">
+    <div id="vg-scroll" style="position:absolute;inset:0;overflow-y:auto;z-index:5;">
+      <div style="width:min(680px,90vw);margin:0 auto;padding:clamp(72px,12vh,120px) 24px 28vh;">
+        {{ proseContent }}
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- JSON editor panel (slides in from right) -->
+  <sc-if value="{{ jsonPanelOpen }}" hint-placeholder-val="{{ false }}">
+    {{ jsonPanel }}
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: 1280, &quot;height&quot;: 720 },
+  &quot;initialMode&quot;: {
+    &quot;editor&quot;: &quot;enum&quot;,
+    &quot;options&quot;: [&quot;visual-novel&quot;, &quot;narrative&quot;, &quot;spotlight&quot;],
+    &quot;default&quot;: &quot;visual-novel&quot;,
+    &quot;tsType&quot;: &quot;\&quot;visual-novel\&quot; | \&quot;narrative\&quot; | \&quot;spotlight\&quot;&quot;
+  }
+}">
+class Component extends DCLogic {
+
+  /* ═══════════════════════════════════════
+     SCENE CONTENT  —  "The Harbor, After"
+     Creator edits this file, never the renderer.
+  ═══════════════════════════════════════ */
+  static CONTENT = {
+    id: "harbor-after", act: "Act II", title: "The Harbor, After",
+    background: "uploads/altar-background.png",
+    player: "sael", start: "b1",
+    meters: [{ id: "tension", label: "Tension", value: 34, max: 100 }],
+    characters: {
+      riven: { name: "Riven", title: "Sellsword", accent: "amber" },
+      sael:  { name: "Sael",  title: "You",       accent: "azure"  }
+    },
+    beats: [
+      { id: "b1", type: "narration", next: "b2",
+        text: "Rain finds the broken windowpane and begins, patiently, to come in. The harbor lanterns gutter below. Riven has not turned from the glass since you opened the door." },
+      { id: "b2", type: "dialogue", speaker: "riven", portrait: "default", next: "b3",
+        cues: [{ label: "doesn\u2019t turn around", kind: "mannerism" }, { label: "rain on the glass", kind: "sound" }],
+        text: "\u201cYou came back. After everything \u2014 after the harbor \u2014 you came back.\u201d" },
+      { id: "b3", type: "dialogue", speaker: "riven", portrait: "intense", next: "b4", set: { tension: 58 },
+        cues: [{ label: "turns, finally", kind: "movement" }, { label: "voice tightens", kind: "emotion" }],
+        text: "\u201cI told myself I\u2019d know what to say if you ever walked through that door. And here you are. So say something. Anything.\u201d" },
+      { id: "b4", type: "choice", speaker: "sael", prompt: "How do you answer?",
+        options: [
+          { id: "truth",   label: "\u201cThen let me say it. All of it, this time.\u201d",                      hint: "EMPATHY",            tone: "neutral", goto: "b5_soft" },
+          { id: "press",   label: "\u201cYou knew what the seawall would cost. You let it fall.\u201d",         hint: "PRESS \u00b7 risky", tone: "risk", effects: { tension: 22 }, goto: "b5_hard" },
+          { id: "silence", label: "Cross the room. Say nothing yet.",                                           tone: "bold", effects: { tension: -8 }, goto: "b5_soft" }
+        ]
+      },
+      { id: "b5_soft", type: "dialogue", speaker: "riven", portrait: "whispering", next: "b6", set: { tension: 40 },
+        cues: [{ label: "the breath goes out of her", kind: "emotion" }, { label: "lantern steadies", kind: "lighting" }],
+        text: "\u201cDon\u2019t be gentle with me. Not yet. I don\u2019t think I could stand it.\u201d" },
+      { id: "b5_hard", type: "dialogue", speaker: "riven", portrait: "blade", next: "b6", set: { tension: 88 },
+        cues: [{ label: "draws the blade", kind: "movement", strong: true }, { label: "fury", kind: "emotion", strong: true }],
+        text: "\u201cSay that again. Say it to my face, and we\u2019ll see which of us walks out of this room.\u201d" },
+      { id: "b6", type: "dialogue", speaker: "riven", portrait: "wounded", next: "b7", set: { tension: 52 },
+        cues: [{ label: "the anger leaves her", kind: "emotion" }, { label: "looks away", kind: "mannerism" }],
+        text: "\u201c\u2026I never doubted you\u2019d come. That\u2019s the worst of it. Only that there\u2019d be anything left of me when you did.\u201d" },
+      { id: "b7", type: "narration", next: null,
+        text: "The lantern between you steadies. Neither of you moves to fix the broken pane. For now, you let the rain come in." }
+    ]
+  };
+
+  /* ═══════════════════════════════════════
+     PRESENTATION CONFIGS
+     Swap these without touching CONTENT.
+  ═══════════════════════════════════════ */
+  /* ═══════════════════════════════════════
+     SPRITESHEET REGISTRY
+     Maps character ids to their art files.
+     Cells are 0-indexed [col, row] in a cols×rows grid.
+  ═══════════════════════════════════════ */
+  static SPRITESHEETS = {
+    "riven": {
+      src: "uploads/riven-spritesheet.png", cols: 3, rows: 2,
+      map: { default: [0,0], intense: [1,0], whispering: [2,0], command: [0,1], blade: [1,1], wounded: [2,1] }
+    },
+    "sael": {
+      src: "uploads/minion-spritesheet.png", cols: 1, rows: 1,
+      map: { default: [0,0] }
+    },
+    "pell": {
+      src: "uploads/pell-spritesheet.png", cols: 3, rows: 2,
+      map: { grinning: [0,0], combat_focus: [1,0], whispering_sly: [2,0], confident_ready: [0,1], spinning_dagger: [1,1], surprised: [2,1] }
+    },
+    "sereth": {
+      src: "uploads/sereth-spritesheet.png", cols: 3, rows: 2,
+      map: { theatrical_smile: [0,0], menacing_calm: [1,0], low_laugh: [2,0], casting_focus: [0,1], slamming_palm: [1,1], incensed: [2,1] }
+    }
+  };
+
+  static PRESENTATIONS = {
+    "visual-novel": {
+      id: "visual-novel", name: "Visual Novel",
+      blurb: "Warm, character-forward. Sprites flank the stage; speaker glows, others dim. Deliberate typewriter pacing.",
+      layout: "stage",
+      background: { style: "scene", vignette: true, tint: "#2c2233" },
+      sprites: { show: true, scale: 1, dimInactive: true, enter: "fade-rise" },
+      dialogue:  { font: "narrative", size: "md",  container: "panel", reveal: "typewriter", revealSpeed: 42 },
+      narration: { treatment: "block",      font: "narrative", size: "base" },
+      cues:      { display: "chips",        position: "above" },
+      choices:   { style: "list" },
+      meters:    { show: true,  placement: "top" },
+      chrome:    { show: true,  title: true },
+      accentUsage: "full",
+      transition: { type: "fade" }
+    },
+    "narrative": {
+      id: "narrative", name: "Narrative",
+      blurb: "Prose carries the moment. Portraits recede to inline marks; beats accumulate as a readable manuscript.",
+      layout: "prose",
+      background: { style: "paper", vignette: false, tint: "#1c1610" },
+      sprites: { show: false, dimInactive: false },
+      dialogue:  { font: "narrative", size: "lg",  container: "bare", reveal: "fade" },
+      narration: { treatment: "inline",     font: "narrative", size: "base" },
+      cues:      { display: "inline",       position: "after" },
+      choices:   { style: "prose" },
+      meters:    { show: false, placement: "top" },
+      chrome:    { show: true,  title: true },
+      accentUsage: "full",
+      transition: { type: "fade" }
+    },
+    "spotlight": {
+      id: "spotlight", name: "Tense Spotlight",
+      blurb: "Stripped back and high-contrast. One speaker spotlit against the void. Display lines, hard cuts.",
+      layout: "spotlight",
+      background: { style: "void", vignette: true, tint: "#0a0705" },
+      sprites: { show: true, scale: 1.1, dimInactive: false, soloSpeaker: true, enter: "cut" },
+      dialogue:  { font: "display", size: "2xl", container: "bare", reveal: "typewriter", revealSpeed: 64 },
+      narration: { treatment: "fullscreen",  font: "display", size: "xl" },
+      cues:      { display: "chips-strong",  position: "below" },
+      choices:   { style: "list" },
+      meters:    { show: true,  placement: "rail" },
+      chrome:    { show: false, title: false },
+      accentUsage: "mono",
+      transition: { type: "cut" }
+    }
+  };
+
+  /* ═══════════════════════════════════════
+     STATE
+  ═══════════════════════════════════════ */
+  state = {
+    presentId: this.props.initialMode || "visual-novel",
+    path: [Component.CONTENT.start],
+    tension: Component.CONTENT.meters[0].value,
+    step: 0,
+    portraits: {},
+    selections: {},
+    directorOpen: false,
+    displayText: "",
+    revealed: true,
+    jsonOpen: false,
+    jsonTab: "content",
+    jsonDraft: "",
+    jsonError: "",
+    editablePresentations: {}
+  };
+
+  _typeTimer = null;
+  _bmCache = null;
+
+  /* ═══════════════════════════════════════
+     LIFECYCLE
+  ═══════════════════════════════════════ */
+  componentDidMount() {
+    var beat = this._getCurBeat();
+    if (beat) this._startReveal(this._beatText(beat));
+  }
+
+  componentWillUnmount() {
+    if (this._typeTimer) clearInterval(this._typeTimer);
+  }
+
+  componentDidUpdate(prevProps, prevState) {
+    if (!prevState) return;
+    // Auto-scroll prose manuscript to newest beat
+    if (this.state.step !== prevState.step && this._getPresent().layout === "prose") {
+      requestAnimationFrame(function() {
+        var el = document.getElementById("vg-scroll");
+        if (el) el.scrollTop = el.scrollHeight;
+      });
+    }
+  }
+
+  /* ═══════════════════════════════════════
+     ACCESSORS
+  ═══════════════════════════════════════ */
+  _getBM() {
+    if (!this._bmCache) {
+      this._bmCache = {};
+      Component.CONTENT.beats.forEach(function(b) { this._bmCache[b.id] = b; }, this);
+    }
+    return this._bmCache;
+  }
+
+  _getCurBeat() {
+    var path = this.state.path;
+    return this._getBM()[path[path.length - 1]];
+  }
+
+  _beatText(b) {
+    return (!b || b.type === "choice") ? "" : (b.text || "");
+  }
+
+  _getPresent() {
+    var presentId = this.state.presentId;
+    var editable = this.state.editablePresentations;
+    return editable[presentId] || Component.PRESENTATIONS[presentId] || Component.PRESENTATIONS["visual-novel"];
+  }
+
+  get DS() { return window.VignetteDesignSystem_e4f6d8 || {}; }
+
+  /* ═══════════════════════════════════════
+     TYPEWRITER REVEAL
+  ═══════════════════════════════════════ */
+  _startReveal(text) {
+    if (this._typeTimer) { clearInterval(this._typeTimer); this._typeTimer = null; }
+    var present = this._getPresent();
+    var mode = (present.dialogue && present.dialogue.reveal) || "typewriter";
+    if (mode !== "typewriter" || !text || present.layout === "prose") {
+      this.setState({ displayText: text || "", revealed: true });
+      return;
+    }
+    var cps = Math.max(8, (present.dialogue && present.dialogue.revealSpeed) || 42);
+    var i = 0;
+    var self = this;
+    this.setState({ displayText: "", revealed: false });
+    this._typeTimer = setInterval(function() {
+      i++;
+      var done = i >= text.length;
+      self.setState({ displayText: text.slice(0, i), revealed: done });
+      if (done) { clearInterval(self._typeTimer); self._typeTimer = null; }
+    }, 1000 / cps);
+  }
+
+  /* ═══════════════════════════════════════
+     SCENE ACTIONS
+  ═══════════════════════════════════════ */
+  _enter(id) {
+    var b = this._getBM()[id];
+    if (!b) return;
+    var maxT = Component.CONTENT.meters[0].max;
+    var text = this._beatText(b);
+    var self = this;
+    this.setState(function(s) {
+      var u = { path: s.path.concat([id]), step: s.step + 1, portraits: Object.assign({}, s.portraits) };
+      if (b.set && b.set.tension !== undefined) u.tension = Math.max(0, Math.min(maxT, b.set.tension));
+      if (b.type === "dialogue" && b.portrait) u.portraits[b.speaker] = b.portrait;
+      return u;
+    });
+    setTimeout(function() { self._startReveal(text); }, 0);
+  }
+
+  _skipOrAdvance() {
+    var cur = this._getCurBeat();
+    if (!cur || cur.type === "choice") return;
+    if (!this.state.revealed) {
+      if (this._typeTimer) { clearInterval(this._typeTimer); this._typeTimer = null; }
+      this.setState({ displayText: cur.text || "", revealed: true });
+      return;
+    }
+    if (cur.next) this._enter(cur.next);
+  }
+
+  _choose(id, opt) {
+    var cur = this._getCurBeat();
+    var option = opt || (cur.options && cur.options.filter(function(o) { return o.id === id; })[0]);
+    if (!option) return;
+    var maxT = Component.CONTENT.meters[0].max;
+    var self = this;
+    this.setState(function(s) {
+      var u = { selections: Object.assign({}, s.selections) };
+      u.selections[cur.id] = option;
+      if (option.effects && option.effects.tension !== undefined) {
+        u.tension = Math.max(0, Math.min(maxT, s.tension + option.effects.tension));
+      }
+      return u;
+    });
+    if (option.goto) this._enter(option.goto);
+  }
+
+  _reset() {
+    if (this._typeTimer) { clearInterval(this._typeTimer); this._typeTimer = null; }
+    var seed = Component.CONTENT.meters[0].value;
+    var startBeat = this._getBM()[Component.CONTENT.start];
+    var text = this._beatText(startBeat);
+    var self = this;
+    this.setState({ path: [Component.CONTENT.start], tension: seed, step: 0, portraits: {}, selections: {}, displayText: "", revealed: true });
+    setTimeout(function() { self._startReveal(text); }, 0);
+  }
+
+  /* ═══════════════════════════════════════
+     TOKEN HELPERS
+  ═══════════════════════════════════════ */
+  _accentVar(key) {
+    var ok = { amber: 1, azure: 1, violet: 1, rose: 1, sage: 1, teal: 1 };
+    return "var(--speaker-" + (ok[key] ? key : "amber") + ")";
+  }
+
+  _resolveAccent(ch) {
+    if (!ch) return "var(--speaker-amber)";
+    if (this._getPresent().accentUsage === "mono") return "var(--paper-50)";
+    return this._accentVar(ch.accent);
+  }
+
+  _fontVar(role) {
+    var m = { narrative: "var(--font-narrative)", display: "var(--font-display)", ui: "var(--font-ui)" };
+    return m[role] || "var(--font-narrative)";
+  }
+
+  _sizeVar(key) {
+    var m = { sm: "var(--text-sm)", base: "var(--text-base)", md: "var(--text-md)", lg: "var(--text-lg)", xl: "var(--text-xl)", "2xl": "var(--text-2xl)", "3xl": "var(--text-3xl)" };
+    return m[key] || "var(--text-md)";
+  }
+
+  _computeBg() {
+    var b = this._getPresent().background || {};
+    var tint = b.tint || "#2c2233";
+    if (b.style === "void")  return "radial-gradient(120% 100% at 50% 30%," + tint + " 0%,#070504 70%,#050302 100%)";
+    if (b.style === "paper") return "linear-gradient(180deg,color-mix(in oklab," + tint + " 70%,#110b08) 0%,#100b08 100%)";
+    return "radial-gradient(130% 100% at 50% 22%,color-mix(in oklab," + tint + " 92%,#4a3a55) 0%," + tint + " 44%,#18121b 80%,#110b12 100%)";
+  }
+
+  _makeBgStyle(present) {
+    var b = (present && present.background) || {};
+    var img = Component.CONTENT.background;
+    var pos = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 };
+    if (b.style === "scene" && img) {
+      // Background art + a subtle dark overlay so sprites and text read clearly
+      return Object.assign({}, pos, {
+        background: "linear-gradient(rgba(0,0,0,0.28),rgba(0,0,0,0.08)),url('" + img + "') center/cover no-repeat"
+      });
+    }
+    return Object.assign({}, pos, { background: this._computeBg() });
+  }
+
+  /* ═══════════════════════════════════════
+     SPRITESHEET CELL HELPER
+  ═══════════════════════════════════════ */
+  _cellStyle(charId, portraitKey) {
+    var ss = Component.SPRITESHEETS[charId];
+    if (!ss) return null;
+    var cell = ss.map[portraitKey] || ss.map["default"] || [0, 0];
+    var bpX = ss.cols === 1 ? "50%" : (cell[0] / (ss.cols - 1) * 100) + "%";
+    var bpY = ss.rows === 1 ? "50%" : (cell[1] / (ss.rows - 1) * 100) + "%";
+    return {
+      backgroundImage: "url('" + ss.src + "')",
+      backgroundSize: (ss.cols * 100) + "% " + (ss.rows * 100) + "%",
+      backgroundPosition: bpX + " " + bpY,
+      backgroundRepeat: "no-repeat"
+    };
+  }
+
+  /* ═══════════════════════════════════════
+     RENDER: CHARACTER SPRITES
+     All characters always present on stage.
+     Active speaker brightens; inactive dims.
+     Narration: both present, neither "lit".
+  ═══════════════════════════════════════ */
+  _renderSprites() {
+    var R = React;
+    var present = this._getPresent();
+    if (!present.sprites || !present.sprites.show) return null;
+    var content = Component.CONTENT;
+    var cur = this._getCurBeat();
+    var portraits = this.state.portraits;
+    var scale = present.sprites.scale || 1;
+    var enter = present.sprites.enter || "fade-rise";
+    var dimInactive = present.sprites.dimInactive !== false;
+    var soloSpeaker = !!present.sprites.soloSpeaker;
+    var isNarration = !!(cur && cur.type === "narration");
+    var focus = (!isNarration && cur && (cur.type === "dialogue" || cur.type === "choice")) ? cur.speaker : null;
+    var self = this;
+
+    var charList;
+    if (soloSpeaker && focus) {
+      charList = [{ id: focus, ch: content.characters[focus], side: "center", active: true }];
+    } else {
+      charList = Object.keys(content.characters).map(function(k) {
+        return { id: k, ch: content.characters[k], side: k === content.player ? "left" : "right", active: focus === k };
+      });
+    }
+
+    var anim = enter === "cut" ? "none" : enter === "fade" ? "vg-fade 240ms var(--ease-soft) both" : "vg-rise 700ms var(--ease-out) both";
+
+    return R.createElement("div", { style: { position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none" } },
+      charList.map(function(item) {
+        var id = item.id; var ch = item.ch; var side = item.side; var active = item.active;
+        var accent = self._accentVar(ch.accent);
+        var isActive = active && !isNarration;
+        var dim = !isActive && dimInactive && !isNarration;
+        var opacity = isNarration ? 0.7 : (dim ? 0.68 : 1);
+        var spriteKey = id + "-" + (portraits[id] || "default");
+
+        var posStyle = {};
+        if (side === "center") { posStyle.left = "50%"; posStyle.transform = "translateX(-50%)"; }
+        else { posStyle[side] = "clamp(0px,4vw,80px)"; }
+
+        return R.createElement("div", {
+          key: spriteKey,
+          style: Object.assign({
+            position: "absolute", bottom: 0, animation: anim,
+            width: "clamp(220px," + (30 * scale) + "vw," + Math.round(360 * scale) + "px)",
+            height: "min(" + (82 * scale) + "%," + Math.round(640 * scale) + "px)",
+            opacity: opacity, zIndex: isActive ? 2 : 1,
+            filter: dim ? "saturate(0.5) brightness(0.58)" : "none",
+            transition: "filter 420ms var(--ease-soft),opacity 420ms"
+          }, posStyle)
+        },
+          isActive ? R.createElement("div", { style: {
+            position: "absolute", inset: "6% 4% 0", zIndex: 0, borderRadius: "50%", filter: "blur(18px)",
+            background: "radial-gradient(60% 50% at 50% 32%,color-mix(in oklab," + accent + " 38%,transparent),transparent 72%)"
+          }}) : null,
+          (function() {
+            var pKey = portraits[id] || "default";
+            var cs = self._cellStyle(id, pKey);
+            if (cs) {
+              // Real spritesheet art — fade at bottom + sides so it melts into the scene
+              return R.createElement("div", { style: Object.assign({
+                position: "absolute", inset: 0, zIndex: 1,
+                WebkitMaskImage: "linear-gradient(to bottom,#000 52%,transparent 100%),linear-gradient(to right,transparent,#000 14%,#000 86%,transparent)",
+                WebkitMaskComposite: "source-in",
+                maskImage: "linear-gradient(to bottom,#000 52%,transparent 100%),linear-gradient(to right,transparent,#000 14%,#000 86%,transparent)",
+                maskComposite: "intersect",
+              }, cs) });
+            }
+            // Fallback monogram when no spritesheet available
+            return R.createElement("div", {
+              style: {
+                position: "absolute", inset: 0, zIndex: 1, overflow: "hidden",
+                borderRadius: "var(--radius-xl) var(--radius-xl) 0 0",
+                background: "linear-gradient(to top,color-mix(in oklab," + accent + " " + (isActive ? 28 : 11) + "%,var(--ink-850)) 0%,color-mix(in oklab," + accent + " " + (isActive ? 7 : 2) + "%,var(--ink-900)) 40%,transparent 100%)",
+                WebkitMaskImage: "linear-gradient(to bottom,#000 60%,transparent 100%)",
+                maskImage: "linear-gradient(to bottom,#000 60%,transparent 100%)",
+                display: "flex", alignItems: "flex-start", justifyContent: "center",
+                paddingTop: "clamp(24px,7vh,64px)"
+              }
+            },
+              R.createElement("span", { style: {
+                fontFamily: "var(--font-display)", fontWeight: 700, lineHeight: 1, opacity: 0.48,
+                fontSize: "clamp(72px,13vw,150px)", textShadow: "0 8px 40px rgba(0,0,0,.5)",
+                color: "color-mix(in oklab," + accent + " " + (isActive ? 62 : 35) + "%,var(--paper-50))"
+              }}, ch.name.charAt(0))
+            );
+          })()
+        );
+      })
+    );
+  }
+
+  /* ═══════════════════════════════════════
+     RENDER: DIRECTOR CONTROL
+  ═══════════════════════════════════════ */
+  _renderDirector() {
+    var R = React;
+    var self = this;
+    var presentId = this.state.presentId;
+    var open = this.state.directorOpen;
+    var pres = Component.PRESENTATIONS;
+    var active = pres[presentId] || Object.values(pres)[0];
+
+    return R.createElement("div", { style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 8 } },
+      R.createElement("button", {
+        type: "button",
+        onClick: function() { self.setState(function(s) { return { directorOpen: !s.directorOpen }; }); },
+        style: {
+          display: "inline-flex", alignItems: "center", gap: 8, height: 36, padding: "0 14px",
+          background: "var(--surface-overlay)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)",
+          border: "var(--border-thin) solid var(--border-accent)", borderRadius: "var(--radius-pill)",
+          fontFamily: "var(--font-ui)", fontSize: "var(--text-xs)", fontWeight: 700,
+          letterSpacing: "var(--tracking-wide)", cursor: "pointer", boxShadow: "var(--shadow-pop)",
+          color: "var(--text-secondary)"
+        }
+      },
+        R.createElement("span", { style: { width: 7, height: 7, borderRadius: "50%", background: "var(--accent)", boxShadow: "var(--glow-amber)", flexShrink: 0 } }),
+        R.createElement("span", { style: { color: "var(--text-muted)" } }, "DIRECTOR"),
+        R.createElement("span", { style: { color: "var(--accent)" } }, active.name),
+        R.createElement("span", { style: { display: "inline-block", lineHeight: 1, transition: "transform 150ms", transform: open ? "rotate(180deg)" : "none" } }, "\u25be")
+      ),
+      open ? R.createElement("div", {
+        style: {
+          width: 292, padding: 6, display: "flex", flexDirection: "column", gap: 4,
+          background: "var(--surface-overlay)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
+          border: "var(--border-hair) solid var(--border-subtle)", borderRadius: "var(--radius-md)", boxShadow: "var(--shadow-panel)"
+        }
+      },
+        R.createElement("div", { style: { padding: "6px 8px 8px", fontFamily: "var(--font-ui)", fontSize: "var(--text-2xs)", letterSpacing: "var(--tracking-widest)", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700 } }, "Presentation \u00b7 same content"),
+        Object.values(pres).map(function(p) {
+          var on = p.id === presentId;
+          return R.createElement("button", {
+            key: p.id, type: "button",
+            onClick: function() { self.setState({ presentId: p.id, directorOpen: false }); },
+            style: {
+              textAlign: "left", padding: "8px 10px", cursor: "pointer", width: "100%",
+              borderRadius: "var(--radius-sm)", display: "flex", flexDirection: "column", gap: 3,
+              background: on ? "var(--accent-soft)" : "transparent",
+              border: "var(--border-hair) solid " + (on ? "var(--border-accent)" : "transparent")
+            }
+          },
+            R.createElement("span", { style: { fontFamily: "var(--font-display)", fontSize: "var(--text-base)", fontWeight: 600, color: on ? "var(--accent)" : "var(--text-primary)" } }, p.name),
+            R.createElement("span", { style: { fontFamily: "var(--font-ui)", fontSize: "var(--text-2xs)", lineHeight: 1.45, color: "var(--text-muted)" } }, p.blurb)
+          );
+        })
+      ) : null
+    );
+  }
+
+  /* ═══════════════════════════════════════
+     RENDER: CHROME BUTTONS
+  ═══════════════════════════════════════ */
+  _renderChromeButtons() {
+    var R = React;
+    var IconButton = this.DS.IconButton;
+    if (!IconButton) return null;
+    var self = this;
+    var jsonOpen = this.state.jsonOpen;
+
+    function mkIcon() {
+      var args = ["svg", { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }];
+      for (var i = 0; i < arguments.length; i++) args.push(arguments[i]);
+      return R.createElement.apply(R, args);
+    }
+
+    return R.createElement("div", { style: { display: "flex", gap: 8 } },
+      R.createElement(IconButton, {
+        label: "JSON Model", variant: jsonOpen ? "accent" : "ghost", active: jsonOpen,
+        onClick: function() {
+          self.setState(function(s) {
+            return { jsonOpen: !s.jsonOpen, jsonDraft: JSON.stringify(Component.PRESENTATIONS[s.presentId], null, 2), jsonError: "" };
+          });
+        }
+      }, mkIcon(R.createElement("polyline", { points: "16 18 22 12 16 6" }), R.createElement("polyline", { points: "8 6 2 12 8 18" }))),
+      R.createElement(IconButton, {
+        label: "Restart scene",
+        onClick: function() { self._reset(); }
+      }, mkIcon(R.createElement("path", { d: "M3 12a9 9 0 1 0 3-6.7L3 8" }), R.createElement("path", { d: "M3 3v5h5" })))
+    );
+  }
+
+  /* ═══════════════════════════════════════
+     RENDER: VERTICAL TENSION RAIL
+  ═══════════════════════════════════════ */
+  _renderMeterRail() {
+    var R = React;
+    var pct = Math.max(0, Math.min(100, this.state.tension));
+    var color = pct < 34 ? "var(--success)" : pct < 67 ? "var(--warning)" : "var(--danger)";
+    return R.createElement("div", {
+      style: { position: "absolute", left: "clamp(12px,3vw,28px)", top: "18%", bottom: "18%", zIndex: 6, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }
+    },
+      R.createElement("span", { style: { fontFamily: "var(--font-ui)", fontSize: "var(--text-2xs)", fontWeight: 700, letterSpacing: "var(--tracking-widest)", color: "var(--text-muted)", writingMode: "vertical-rl", transform: "rotate(180deg)" } }, "TENSION"),
+      R.createElement("div", { style: { flex: 1, width: 6, borderRadius: "var(--radius-pill)", background: "var(--surface-sunken)", border: "var(--border-hair) solid var(--border-default)", overflow: "hidden", position: "relative" } },
+        R.createElement("div", { style: { position: "absolute", left: 0, right: 0, bottom: 0, height: pct + "%", transition: "height var(--dur-slow) var(--ease-out)", background: "linear-gradient(to top," + color + ",color-mix(in oklab," + color + " 40%,transparent))", boxShadow: "0 0 12px " + color } })
+      ),
+      R.createElement("span", { style: { fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", color: color, fontWeight: 600 } }, Math.round(pct))
+    );
+  }
+
+  /* ═══════════════════════════════════════
+     RENDER: BEAT CONTENT (stage + spotlight)
+  ═══════════════════════════════════════ */
+  _renderBeatContent() {
+    var R = React;
+    var DS = this.DS;
+    var DialogueBox = DS.DialogueBox;
+    var NarrativeText = DS.NarrativeText;
+    var ChoiceList = DS.ChoiceList;
+    var CueChip = DS.CueChip;
+    if (!DialogueBox) return null;
+
+    var present = this._getPresent();
+    var cur = this._getCurBeat();
+    if (!cur) return null;
+
+    var content = Component.CONTENT;
+    var layout = present.layout;
+    var rev = present.dialogue || {};
+    var step = this.state.step;
+    var displayText = this.state.displayText;
+    var revealed = this.state.revealed;
+    var ch = cur.speaker ? content.characters[cur.speaker] : null;
+    var accent = this._resolveAccent(ch);
+    var isFade = present.transition && present.transition.type === "fade";
+    var animStyle = isFade ? { animation: "vg-fade-up 420ms var(--ease-out) both" } : {};
+    var ended = !cur.next;
+    var self = this;
+
+    var textNode = R.createElement("span", null,
+      displayText,
+      !revealed ? R.createElement("span", { "aria-hidden": "true", style: { opacity: 0.7, animation: "vg-caret .9s steps(1) infinite" } }, "\u258c") : null
+    );
+
+    /* ── NARRATION ── */
+    if (cur.type === "narration") {
+      var nar = present.narration || {};
+      var big = nar.treatment === "fullscreen";
+      return R.createElement("div", {
+        key: "n-" + step,
+        onClick: function() { self._skipOrAdvance(); },
+        style: Object.assign({
+          cursor: "pointer", display: "flex", justifyContent: "center", alignItems: big ? "center" : "flex-end",
+          padding: big ? "0 0 8vh" : "var(--space-5) var(--space-4)", minHeight: big ? "60vh" : "auto"
+        }, animStyle)
+      },
+        R.createElement("div", { style: { maxWidth: "var(--dialogue-max)", textAlign: "center" } },
+          R.createElement("p", { style: {
+            margin: 0, fontStyle: big ? "normal" : "italic", textWrap: "pretty",
+            fontFamily: this._fontVar(nar.font || "narrative"),
+            fontSize: big ? this._sizeVar(nar.size || "xl") : this._sizeVar(nar.size || "base"),
+            lineHeight: "var(--leading-relaxed)",
+            color: big ? "var(--text-primary)" : "var(--text-narrative)"
+          }}, textNode),
+          R.createElement("div", { style: { marginTop: "var(--space-4)" } },
+            R.createElement("span", { style: { fontFamily: "var(--font-ui)", fontSize: "var(--text-2xs)", letterSpacing: "var(--tracking-widest)", textTransform: "uppercase", color: "var(--text-muted)" } },
+              ended ? "End of scene" : (revealed ? "Tap to continue" : "")
+            )
+          )
+        )
+      );
+    }
+
+    /* ── CHOICE ── */
+    if (cur.type === "choice") {
+      return R.createElement("div", {
+        key: "c-" + step,
+        style: Object.assign({ width: "100%", maxWidth: "var(--dialogue-max)", margin: "0 auto", display: "flex", flexDirection: "column", gap: "var(--space-3)" }, animStyle)
+      },
+        NarrativeText ? R.createElement(NarrativeText, { variant: "aside" }, cur.prompt)
+                      : R.createElement("p", { style: { fontFamily: "var(--font-narrative)", fontStyle: "italic", color: "var(--text-secondary)" } }, cur.prompt),
+        ChoiceList ? R.createElement(ChoiceList, { choices: cur.options, onSelect: function(id, opt) { self._choose(id, opt); } }) : null
+      );
+    }
+
+    /* ── DIALOGUE: Spotlight ── */
+    var cues = cur.cues || [];
+    if (layout === "spotlight") {
+      return R.createElement("div", {
+        key: "d-" + step,
+        onClick: function() { self._skipOrAdvance(); },
+        style: Object.assign({
+          cursor: "pointer", textAlign: "center", paddingBottom: "2vh",
+          maxWidth: "min(900px,92vw)", margin: "0 auto",
+          display: "flex", flexDirection: "column", gap: "var(--space-4)", alignItems: "center"
+        }, animStyle)
+      },
+        R.createElement("span", { style: { fontFamily: "var(--font-ui)", fontSize: "var(--text-2xs)", letterSpacing: "var(--tracking-widest)", textTransform: "uppercase", color: accent, fontWeight: 700 } }, ch ? ch.name : ""),
+        R.createElement("p", { style: { margin: 0, fontWeight: 600, textWrap: "balance", textShadow: "0 4px 30px rgba(0,0,0,.6)", lineHeight: "var(--leading-tight)", color: "var(--text-primary)", fontFamily: this._fontVar(rev.font || "display"), fontSize: this._sizeVar(rev.size || "2xl") } }, textNode),
+        (cues.length > 0 && CueChip) ? R.createElement("div", { style: { display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" } },
+          cues.map(function(c, i) { return R.createElement(CueChip, { key: i, label: c.label, kind: c.kind, strong: true }); })
+        ) : null
+      );
+    }
+
+    /* ── DIALOGUE: Visual Novel (DialogueBox) ── */
+    var align = cur.speaker === content.player ? "right" : "left";
+    return R.createElement(DialogueBox, {
+      key: "d-" + step,
+      speaker: ch ? ch.name : "", title: ch ? ch.title : "",
+      accent: accent, align: align, showPortrait: false,
+      cues: cues, text: textNode,
+      onAdvance: function() { self._skipOrAdvance(); },
+      style: animStyle
+    });
+  }
+
+  /* ═══════════════════════════════════════
+     RENDER: PROSE MANUSCRIPT (narrative mode)
+  ═══════════════════════════════════════ */
+  _renderProseContent() {
+    var R = React;
+    var Portrait = this.DS.Portrait;
+    var content = Component.CONTENT;
+    var path = this.state.path;
+    var selections = this.state.selections;
+    var bm = this._getBM();
+    var self = this;
+
+    var items = [];
+    path.forEach(function(id, idx) {
+      var b = bm[id];
+      if (!b) return;
+      var last = idx === path.length - 1;
+      var fadeIn = last ? { animation: "vg-fade-up var(--dur-slow) var(--ease-out) both" } : {};
+
+      if (b.type === "narration") {
+        items.push(R.createElement("p", { key: id, style: Object.assign({ margin: "0 0 var(--space-5)", fontFamily: "var(--font-narrative)", fontStyle: "italic", fontSize: "var(--text-base)", lineHeight: "var(--leading-relaxed)", color: "var(--text-narrative)", textWrap: "pretty" }, fadeIn) }, b.text));
+        return;
+      }
+
+      if (b.type === "dialogue") {
+        var ch = content.characters[b.speaker];
+        var acc = self._accentVar(ch.accent);
+        var cueStr = (b.cues || []).map(function(c) { return c.label; }).join(" \u00b7 ");
+        var pKey2 = self.state.portraits[b.speaker] || "default";
+        var cs2 = self._cellStyle(b.speaker, pKey2);
+        var prosePortrait = cs2
+          ? R.createElement("div", { style: Object.assign({ width: 40, height: 40, borderRadius: "var(--radius-round)", flexShrink: 0, overflow: "hidden", border: "var(--border-thin) solid color-mix(in oklab," + acc + " 45%,transparent)", boxShadow: "0 0 10px color-mix(in oklab," + acc + " 18%,transparent)" }, cs2) })
+          : (Portrait ? R.createElement(Portrait, { name: ch.name, accent: acc, size: 40, shape: "circle", active: false }) : R.createElement("span", { style: { width: 40, height: 40, flexShrink: 0 } }));
+        items.push(R.createElement("div", { key: id, style: Object.assign({ display: "flex", gap: "var(--space-3)", margin: "0 0 var(--space-5)", alignItems: "flex-start" }, fadeIn) },
+          prosePortrait,
+          R.createElement("div", { style: { flex: 1, minWidth: 0 } },
+            R.createElement("p", { style: { margin: "0 0 4px", fontFamily: "var(--font-narrative)", fontSize: "var(--text-lg)", lineHeight: "var(--leading-relaxed)", color: "var(--text-primary)", textWrap: "pretty" } },
+              R.createElement("span", { style: { fontFamily: "var(--font-display)", fontWeight: 600, color: acc, marginRight: 8 } }, ch.name),
+              b.text
+            ),
+            cueStr ? R.createElement("em", { style: { display: "block", fontSize: "var(--text-sm)", color: "var(--text-muted)", fontStyle: "italic" } }, "\u2014 " + cueStr + " \u2014") : null
+          )
+        ));
+        return;
+      }
+
+      if (b.type === "choice") {
+        var sel = selections[id];
+        if (sel) {
+          var pch = content.characters[content.player];
+          var pAcc = self._accentVar(pch.accent);
+          var pcs = self._cellStyle(content.player, "default");
+          var playerPortrait = pcs
+            ? R.createElement("div", { style: Object.assign({ width: 40, height: 40, borderRadius: "var(--radius-round)", flexShrink: 0, overflow: "hidden", border: "var(--border-thin) solid color-mix(in oklab," + pAcc + " 45%,transparent)" }, pcs) })
+            : (Portrait ? R.createElement(Portrait, { name: pch.name, accent: pAcc, size: 40, shape: "circle", active: false }) : R.createElement("span", { style: { width: 40, flexShrink: 0 } }));
+          items.push(R.createElement("div", { key: id, style: { display: "flex", gap: "var(--space-3)", margin: "0 0 var(--space-5)", alignItems: "flex-start" } },
+            playerPortrait,
+            R.createElement("p", { style: { margin: 0, flex: 1, fontFamily: "var(--font-narrative)", fontSize: "var(--text-lg)", lineHeight: "var(--leading-relaxed)", color: "var(--text-secondary)" } },
+              R.createElement("span", { style: { fontFamily: "var(--font-display)", fontWeight: 600, color: pAcc, marginRight: 8 } }, pch.name),
+              sel.label
+            )
+          ));
+        } else {
+          items.push(R.createElement("div", { key: id, style: Object.assign({ margin: "var(--space-4) 0 var(--space-6)" }, fadeIn) },
+            R.createElement("div", { style: { fontFamily: "var(--font-ui)", fontSize: "var(--text-2xs)", letterSpacing: "var(--tracking-widest)", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700, marginBottom: 10 } }, b.prompt),
+            b.options.map(function(o, i) {
+              return R.createElement("button", { key: o.id, type: "button", onClick: function() { self._choose(o.id, o); }, style: { textAlign: "left", padding: "10px 0", background: "none", border: "none", borderBottom: "var(--border-hair) solid var(--border-subtle)", cursor: "pointer", width: "100%", fontFamily: "var(--font-narrative)", fontSize: "var(--text-lg)", color: o.tone === "risk" ? "var(--action)" : "var(--text-secondary)", display: "flex", gap: 12 } },
+                R.createElement("span", { style: { fontFamily: "var(--font-mono)", fontSize: "var(--text-sm)", color: "var(--text-muted)", flexShrink: 0 } }, i + 1),
+                R.createElement("span", null, o.label)
+              );
+            })
+          ));
+        }
+      }
+    });
+
+    var cur = this._getCurBeat();
+    var ended = !cur || (!cur.next && cur.type !== "choice");
+    var self2 = this;
+    return R.createElement("div", null,
+      R.createElement("div", { style: { fontFamily: "var(--font-display)", fontSize: "var(--text-2xl)", color: "var(--text-primary)", marginBottom: "var(--space-2)" } }, content.title),
+      R.createElement("div", { style: { fontFamily: "var(--font-ui)", fontSize: "var(--text-2xs)", letterSpacing: "var(--tracking-widest)", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700, marginBottom: "var(--space-6)" } }, content.act),
+      items,
+      (cur && cur.type !== "choice") ? R.createElement("div", { onClick: function() { self2._skipOrAdvance(); }, style: { cursor: ended ? "default" : "pointer", paddingTop: "var(--space-2)" } },
+        R.createElement("span", { style: { fontFamily: "var(--font-ui)", fontSize: "var(--text-2xs)", letterSpacing: "var(--tracking-widest)", textTransform: "uppercase", fontWeight: 700, color: ended ? "var(--text-muted)" : "var(--accent)" } },
+          ended ? "\u2756 End of scene" : "Continue \u25be"
+        )
+      ) : null
+    );
+  }
+
+  /* ═══════════════════════════════════════
+     RENDER: JSON EDITOR PANEL
+  ═══════════════════════════════════════ */
+  _renderJsonPanel() {
+    var R = React;
+    var self = this;
+    var jsonTab = this.state.jsonTab;
+    var jsonDraft = this.state.jsonDraft;
+    var jsonError = this.state.jsonError;
+    var presentId = this.state.presentId;
+    var presName = (Component.PRESENTATIONS[presentId] || {}).name || presentId;
+    var contentJson = JSON.stringify(Component.CONTENT, null, 2);
+
+    return R.createElement("div", {
+      style: { position: "absolute", top: 0, right: 0, bottom: 0, width: "min(460px,100%)", zIndex: 30, display: "flex", flexDirection: "column", background: "var(--surface-overlay)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", borderLeft: "var(--border-hair) solid var(--border-subtle)", boxShadow: "-8px 0 40px rgba(0,0,0,.5)" }
+    },
+      R.createElement("div", { style: { padding: "18px 20px 0", display: "flex", alignItems: "center", justifyContent: "space-between" } },
+        R.createElement("div", { style: { fontFamily: "var(--font-ui)", fontSize: "var(--text-2xs)", fontWeight: 700, letterSpacing: "var(--tracking-widest)", textTransform: "uppercase", color: "var(--text-muted)" } }, "Creator JSON Model"),
+        R.createElement("button", { type: "button", onClick: function() { self.setState({ jsonOpen: false }); }, style: { background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)", fontSize: 20, lineHeight: 1, padding: "2px 6px" } }, "\u00d7")
+      ),
+      R.createElement("div", { style: { display: "flex", padding: "10px 20px 0", borderBottom: "var(--border-hair) solid var(--border-subtle)" } },
+        ["content","presentation"].map(function(tab) {
+          var on = jsonTab === tab;
+          return R.createElement("button", { key: tab, type: "button",
+            onClick: function() { self.setState(function(s) { return { jsonTab: tab, jsonDraft: tab === "presentation" ? JSON.stringify(Component.PRESENTATIONS[s.presentId], null, 2) : "", jsonError: "" }; }); },
+            style: { background: "none", border: "none", padding: "7px 14px 9px", cursor: "pointer", fontFamily: "var(--font-ui)", fontSize: "var(--text-xs)", fontWeight: 600, letterSpacing: "var(--tracking-wide)", textTransform: "uppercase", marginBottom: -1, color: on ? "var(--accent)" : "var(--text-muted)", borderBottom: "2px solid " + (on ? "var(--accent)" : "transparent") }
+          }, tab === "content" ? "Scene Content" : "Presentation");
+        })
+      ),
+      R.createElement("div", { style: { flex: 1, overflow: "hidden", display: "flex", flexDirection: "column", padding: "14px 18px 16px", gap: 8 } },
+        jsonTab === "content"
+          ? R.createElement(React.Fragment, null,
+              R.createElement("p", { style: { margin: 0, fontFamily: "var(--font-ui)", fontSize: "var(--text-xs)", color: "var(--text-muted)", lineHeight: 1.4 } }, "Read-only \u2014 characters, ordered beats, branching choices. Presentation is separate."),
+              R.createElement("pre", { style: { flex: 1, overflow: "auto", margin: 0, padding: 12, background: "var(--surface-sunken)", borderRadius: "var(--radius-md)", border: "var(--border-hair) solid var(--border-default)", fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", color: "var(--text-secondary)", lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-word" } }, contentJson)
+            )
+          : R.createElement(React.Fragment, null,
+              R.createElement("p", { style: { margin: 0, fontFamily: "var(--font-ui)", fontSize: "var(--text-xs)", color: "var(--text-muted)", lineHeight: 1.4 } },
+                "Editing: ", R.createElement("span", { style: { color: "var(--accent)", fontWeight: 600 } }, presName), " \u2014 changes apply live."
+              ),
+              R.createElement("textarea", {
+                value: jsonDraft,
+                onChange: function(e) { self.setState({ jsonDraft: e.target.value, jsonError: "" }); },
+                spellCheck: false,
+                style: { flex: 1, resize: "none", padding: 12, background: "var(--surface-sunken)", borderRadius: "var(--radius-md)", border: "var(--border-hair) solid " + (jsonError ? "var(--danger)" : "var(--border-default)"), fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", color: "var(--text-secondary)", lineHeight: 1.6, outline: "none" }
+              }),
+              jsonError ? R.createElement("div", { style: { fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", color: "var(--danger)" } }, jsonError) : null,
+              R.createElement("button", {
+                type: "button",
+                onClick: function() {
+                  try {
+                    var parsed = JSON.parse(self.state.jsonDraft);
+                    self.setState(function(s) {
+                      var ep = Object.assign({}, s.editablePresentations);
+                      ep[s.presentId] = parsed;
+                      return { editablePresentations: ep, jsonError: "" };
+                    });
+                  } catch(e) { self.setState({ jsonError: e.message }); }
+                },
+                style: { padding: 10, borderRadius: "var(--radius-md)", background: "var(--action)", border: "none", cursor: "pointer", fontFamily: "var(--font-ui)", fontSize: "var(--text-sm)", fontWeight: 700, letterSpacing: "var(--tracking-wide)", color: "var(--paper-50)" }
+              }, "Apply Changes")
+            )
+      )
+    );
+  }
+
+  /* ═══════════════════════════════════════
+     RENDER VALS
+  ═══════════════════════════════════════ */
+  renderVals() {
+    var present = this._getPresent();
+    var layout = present.layout || "stage";
+    var isProse = layout === "prose";
+    var content = Component.CONTENT;
+
+    return {
+      bgStyle: this._makeBgStyle(present),
+      showVignette: !!(present.background && present.background.vignette),
+      showScrim: !isProse,
+      isStageLayout: !isProse,
+      isProseLayout: isProse,
+      showChrome: !!(present.chrome && present.chrome.show),
+      showTitle: !!(present.chrome && present.chrome.title),
+      actLabel: content.act + " \u00b7 " + content.title,
+      tension: this.state.tension,
+      showMeterTop: !!(present.meters && present.meters.show && present.meters.placement === "top"),
+      showMeterRail: !!(present.meters && present.meters.show && present.meters.placement === "rail"),
+      spriteLayer:  this._renderSprites(),
+      director:     this._renderDirector(),
+      chromeButtons: this._renderChromeButtons(),
+      meterRail:    this._renderMeterRail(),
+      beatContent:  !isProse ? this._renderBeatContent() : null,
+      proseContent:  isProse ? this._renderProseContent() : null,
+      jsonPanelOpen: this.state.jsonOpen,
+      jsonPanel:    this.state.jsonOpen ? this._renderJsonPanel() : null
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!-- @dsCard group="Colors" viewport="700x150" name="Status Hues" subtitle="In-world warm status colors" -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" />
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  html,body{margin:0}
+  body{background:var(--bg-app);font-family:var(--font-ui);padding:18px}
+  .row{display:flex;gap:12px}
+  .sw{flex:1;border-radius:var(--radius-md);padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--surface-card);box-shadow:var(--shadow-card)}
+  .bar{height:30px;border-radius:var(--radius-sm)}
+  .t{font-size:11px;color:var(--text-secondary);font-weight:700;letter-spacing:.04em}
+  .v{font-family:var(--font-mono);font-size:10px;color:var(--text-muted)}
+</style></head>
+<body>
+  <div class="row">
+    <div class="sw"><div class="bar" style="background:var(--success)"></div><div class="t">SUCCESS</div><div class="v">--success</div></div>
+    <div class="sw"><div class="bar" style="background:var(--warning)"></div><div class="t">WARNING</div><div class="v">--warning</div></div>
+    <div class="sw"><div class="bar" style="background:var(--danger)"></div><div class="t">DANGER</div><div class="v">--danger</div></div>
+    <div class="sw"><div class="bar" style="background:var(--info)"></div><div class="t">INFO</div><div class="v">--info</div></div>
+  </div>
+</body></html>

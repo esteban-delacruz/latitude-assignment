@@ -1,0 +1,32 @@
+{
+  "$schema": "../scene.schema.md",
+  "id": "visual-novel",
+  "name": "Visual Novel",
+  "blurb": "Warm, character-forward. Large expressive sprites flank the stage; the speaker brightens, the rest dim. Deliberate typewriter pacing.",
+  "layout": "stage",
+  "flow": "beat",
+  "background": { "style": "scene", "vignette": true, "tint": "#2c2233" },
+  "sprites": {
+    "show": true,
+    "scale": 1,
+    "dimInactive": true,
+    "enter": "fade-rise"
+  },
+  "nameplate": { "show": true, "style": "plate" },
+  "dialogue": {
+    "font": "narrative",
+    "size": "md",
+    "container": "panel",
+    "insetPortrait": false,
+    "reveal": "typewriter",
+    "revealSpeed": 42
+  },
+  "narration": { "treatment": "block", "font": "narrative", "size": "base" },
+  "cues": { "display": "chips", "position": "above" },
+  "choices": { "style": "list" },
+  "meters": { "show": true, "placement": "top" },
+  "chrome": { "show": true, "title": true },
+  "accentUsage": "full",
+  "transition": { "type": "fade", "duration": 420 },
+  "advance": { "trigger": "click", "auto": false, "autoDelay": 2600 }
+}

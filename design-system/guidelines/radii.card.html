@@ -1,0 +1,19 @@
+<!-- @dsCard group="Spacing" viewport="700x150" name="Radii" subtitle="xs → pill" -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" />
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  html,body{margin:0}
+  body{background:var(--bg-app);padding:18px;font-family:var(--font-mono);display:flex;gap:16px;align-items:flex-end}
+  .c{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .b{width:72px;height:56px;background:var(--surface-raised);border:var(--border-thin) solid var(--border-accent)}
+  .k{font-size:10px;color:var(--text-muted)}
+</style></head>
+<body>
+  <div class="c"><div class="b" style="border-radius:var(--radius-xs)"></div><div class="k">xs · 3</div></div>
+  <div class="c"><div class="b" style="border-radius:var(--radius-sm)"></div><div class="k">sm · 6</div></div>
+  <div class="c"><div class="b" style="border-radius:var(--radius-md)"></div><div class="k">md · 10</div></div>
+  <div class="c"><div class="b" style="border-radius:var(--radius-lg)"></div><div class="k">lg · 16</div></div>
+  <div class="c"><div class="b" style="border-radius:var(--radius-xl)"></div><div class="k">xl · 22</div></div>
+  <div class="c"><div class="b" style="width:96px;border-radius:var(--radius-pill)"></div><div class="k">pill</div></div>
+</body></html>

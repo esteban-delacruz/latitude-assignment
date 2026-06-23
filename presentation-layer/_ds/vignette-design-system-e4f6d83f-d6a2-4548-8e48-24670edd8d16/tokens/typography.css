@@ -1,0 +1,95 @@
+/* ============================================================
+ * Vignette — Typography tokens
+ * Display serif for names/titles, narrative serif for spoken
+ * lines + scene description, UI sans for chrome, mono for commands.
+ * ============================================================ */
+
+:root {
+  /* --- Families --- */
+  --font-display:   "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-narrative: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-ui:        "Mulish", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:      "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* --- Weights --- */
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+  --weight-extra:    800;
+
+  /* --- Type scale (rem on a 16px root) --- */
+  --text-2xs:  0.6875rem;  /* 11 — micro labels */
+  --text-xs:   0.75rem;    /* 12 — chips, captions */
+  --text-sm:   0.8125rem;  /* 13 — UI labels */
+  --text-base: 0.9375rem;  /* 15 — secondary body */
+  --text-md:   1.0625rem;  /* 17 — dialogue body */
+  --text-lg:   1.25rem;    /* 20 — lead dialogue */
+  --text-xl:   1.5rem;     /* 24 — speaker name */
+  --text-2xl:  1.9375rem;  /* 31 — scene title */
+  --text-3xl:  2.625rem;   /* 42 — act title */
+  --text-4xl:  3.75rem;    /* 60 — chapter / display */
+
+  /* --- Line heights --- */
+  --leading-tight:   1.1;
+  --leading-snug:    1.28;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.62;  /* narrative reading */
+
+  /* --- Letter spacing --- */
+  --tracking-tight:  -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide:   0.04em;
+  --tracking-wider:  0.12em;   /* small-caps UI labels */
+  --tracking-widest: 0.22em;   /* name plates / overline */
+
+  /* ==========================================================
+   * Semantic type roles — bundle family/size/weight/spacing
+   * ========================================================== */
+
+  /* Spoken dialogue line (the hero text) */
+  --type-dialogue-family:   var(--font-narrative);
+  --type-dialogue-size:     var(--text-md);
+  --type-dialogue-leading:  var(--leading-relaxed);
+  --type-dialogue-weight:   var(--weight-regular);
+
+  /* Speaker name plate */
+  --type-speaker-family:    var(--font-display);
+  --type-speaker-size:      var(--text-xl);
+  --type-speaker-weight:    var(--weight-600, 600);
+  --type-speaker-tracking:  var(--tracking-wide);
+
+  /* Scene / narrative description (italic, set apart) */
+  --type-narrative-family:  var(--font-narrative);
+  --type-narrative-size:    var(--text-base);
+  --type-narrative-leading: var(--leading-relaxed);
+  --type-narrative-style:   italic;
+
+  /* Performance cue chip */
+  --type-cue-family:    var(--font-ui);
+  --type-cue-size:      var(--text-xs);
+  --type-cue-weight:    var(--weight-semibold);
+  --type-cue-tracking:  var(--tracking-wide);
+
+  /* UI label / button */
+  --type-ui-family:    var(--font-ui);
+  --type-ui-size:      var(--text-sm);
+  --type-ui-weight:    var(--weight-semibold);
+  --type-ui-tracking:  var(--tracking-wide);
+
+  /* Overline / small-caps section marker */
+  --type-overline-family:   var(--font-ui);
+  --type-overline-size:     var(--text-2xs);
+  --type-overline-weight:   var(--weight-bold);
+  --type-overline-tracking: var(--tracking-widest);
+
+  /* Display title */
+  --type-title-family:  var(--font-display);
+  --type-title-size:    var(--text-3xl);
+  --type-title-weight:  var(--weight-bold);
+  --type-title-leading: var(--leading-tight);
+
+  /* Command / system mono */
+  --type-mono-family: var(--font-mono);
+  --type-mono-size:   var(--text-sm);
+}

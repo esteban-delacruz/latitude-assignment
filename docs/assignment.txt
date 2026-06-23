@@ -1,0 +1,178 @@
+Latitude
+latitude.io
+
+Voyage
+beta.voyage.io
+
+Assignment
+Design Engineer (UI/UX + AI) Take-Home Challenge
+
+About this challenge
+This role sits where visual craft, product judgment, and fluency with AI all meet, and this challenge is built to surface all three at once. We care as much about the choices you make and how you explain them as we do about the finished pixels.
+
+You will design and build a small, self-contained slice of a hypothetical narrative RPG framework: the UI surface where characters appear, speak, and behave in a scene, and where a creator can reshape that presentation to fit the kind of game they are making. The brief is deliberately generic. We want to see how you think about presentation, systems, and creator control, not have you build against any specific product.
+
+ 
+Prompt
+Design and build a character interaction scene presentation layer for a general narrative RPG framework: the UI surface where two or more characters appear together and a narrative moment plays out between them. A scene is made of dialogue, narrative description, and performance cues such as mannerisms and gestures.
+
+Two things matter equally:
+
+A default presentation flow that feels intentional and well-composed at MVP fidelity. This is where your aesthetic judgment shows: composition, hierarchy, and flow. Someone who does nothing but supply scene content should get something that looks and feels good out of the box.
+
+A creator-facing JSON model that lets someone reshape how the scene plays and presents, so the same underlying content can serve very different games, genres, and modes of play, without rewriting the component.
+
+We will give you a default scene to present (see Appendix A) so you spend your time on presentation and systems, not on inventing a story. You are welcome to extend it and we encourage you to flex your aesthetics to generate representative assets in a similar style to Voyage.
+
+ 
+Guidelines
+Estimated effort: No more than 4 hours. This is a system you express, not a handcrafted one-off, so AI should carry a lot of the implementation weight. Scope accordingly.
+
+What we are evaluating: Treat this as a four-hour prototype. UI/UX framing, composition, hierarchy, and style judgment matter more here than shipped-product finish, and we evaluate all of it within the limits of the test. We are not expecting a polished, finished feature.
+
+Submission deadline: Within 5 days of receipt.
+
+Submission delivery: Share files directly or via a GitHub repo, plus a short hosted or recorded demo if convenient.
+
+Design system: Use any design system, component library, or token set you like. We want to see that your work reads as built on top of a system (consistent tokens, spacing, type scale, components), not any specific one. We want to see your aesthetic tastes.
+
+AI usage: Required, not just allowed. We expect you to use AI throughout, alongside traditional design and engineering methods. We also expect you to use your own judgment about where AI helped and where it got in the way. Part of what you submit is a clear account of that workflow (see "AI Workflow and Interview" below). Write that account, and all of your rationale, in your own voice. We are reading for your thinking, not the model's.
+
+If you would like an API key to build an AI-assisted feature into the prototype itself, ask and we will provide one. It is not required.
+
+ 
+Requirements
+ 
+1. Default presentation flow (required)
+Build the default mode to a convincing MVP standard. Allowing for the limits of a four-hour prototype, at minimum it should:
+
+Show two or more characters present in the scene at once, with portraits and clear identity.
+
+Make it obvious who is speaking at any given moment.
+
+Present dialog with pacing or reveal that feels deliberate rather than dumped.
+
+Present narrative description (non-dialog prose that sets the scene or narrates action) as a distinct, readable beat type.
+
+Express performance cues such as mannerisms and gestures (for example, a character looks away, sets something down, steps forward) so the scene reads as performed rather than just transcribed.
+
+Let the player advance through the scene, and handle at least one branching choice point.
+
+Hold together as a coherent piece of visual and motion design: type, spacing, color, transitions, and emphasis should all feel like decisions.
+
+ 
+2. Creator configurability (required)
+A creator should be able to change how a scene plays and presents without touching the scene's content. Think about the seam between what happens (the content) and how it is shown (the presentation flow and look).
+
+Demonstrate this by rendering the same default scene in at least one creator variant beyond the default. Pick a direction that pulls genuinely away from the default so the abstraction gets tested. More than one variant is welcome if you have the time. Some directions you might choose from:
+
+A warm, character-forward visual-novel mode with large expressive portraits and a softer, slower feel.
+
+A narrative-forward mode where portraits recede and prose carries the moment, closer to classic interactive fiction.
+
+A tense, high-contrast mode where a single speaker is spotlit and presentation is stripped back.
+
+You choose the direction. We are looking at whether your model bends cleanly to fit it and whether the result still shows taste.
+
+ 
+3. The creator-facing JSON model (required)
+Design the JSON data structure or structures a creator authors and edits to drive both the content and the presentation. We are not prescribing a schema. We want to see how you separate content, presentation flow, and theme, what you choose to expose to creators, and what you deliberately keep fixed so creators cannot break the experience.
+
+Include at least:
+
+A JSON representation of the scene content: characters and the ordered beats of dialog, narration, and performance cues.
+
+A JSON representation of the presentation or theme configuration that a creator edits to produce your variant mode or modes.
+
+Your default scene plus the configuration for each variant you include, expressed in your model, as concrete JSON a creator could read and adapt.
+
+ 
+AI Workflow and Interview (required)
+Submit a short written account of how you worked. We will also go deeper on this live. Address, in your own words:
+
+Where you used AI and where you chose not to, and why.
+
+A specific moment where you rejected or reworked AI output, and what your judgement caught that the model missed.
+
+Where you drew the line between what the system controls and what creators control, and why there.
+
+If a horror creator and a children's-storybook creator both adopted your component, what breaks first, and how would you evolve the model to serve both.
+
+What you cut to fit four hours, and what you would build first with more time.
+
+One choice you are proud of and one you are still unsure about.
+
+ 
+Deliverables
+Source code. Complete, runnable prototype with a clear structure and setup instructions. TypeScript preferred. Keep assets minimal: text plus 2D static portrait or character placeholders (AI-generated and/or hand crafted images in a style similar to Voyage are required, and we will be looking at aesthetics judgement on the overall presentation, from a prototype and MVP perspective). No animation rigs, 3D, or sourced art are needed.
+
+The JSON model. Your schema or structures, with the default scene and each variant configuration expressed in it. A creator should be able to read the JSON and understand how to author their own scene and presentation.
+
+Design rationale (1 to 2 pages, your voice). Your default design decisions, the seams in your creator model, accessibility considerations, and the trade-offs you made.
+
+AI workflow and interview answers as described above.
+
+ 
+Evaluation criteria
+We will weigh these roughly in this order:
+
+Aesthetic and design judgement. Does the default feel intentional and polished from a composition, UI/UX, and flow perspective, allowing for the limitations of an MVP prototype? Do the variants each hold up as good design rather than just different settings?
+
+Design execution at MVP fidelity. UI/UX and composition decisions carry more weight here than the fine finish of a shipped product. We are looking at how well motion, pacing, type, spacing, and responsiveness serve the experience, calibrated to a four-hour prototype rather than pixel-perfect polish.
+
+AI fluency and judgement. Did you use AI to move fast, and did you exercise human judgement about where to trust it and where to override it?
+
+Systems thinking on the creator abstraction. Is the content, presentation, and theme separation clean? Does the JSON model flex to real genre differences without leaking complexity onto creators or letting them break the experience?
+
+Communication. Can you explain your decisions, name your trade-offs, and defend your choices?
+
+Questions?
+If anything is unclear, reach out. We are happy to clarify. We are looking forward to seeing how you think.
+
+ 
+Appendix A: Default scene content
+Use this as the content you present. You may lightly adjust wording or add a beat if it helps you demonstrate something, but keep the cast and shape intact so we can compare submissions on the same baseline.
+
+Scene: The Ember Altar (Dragon Queen campaign, Larion)
+
+A heroic confrontation in an abandoned dockside warehouse in Larion. A fire cult has raised an altar to the Dragon Queen, and the party arrives to put a stop to it. The whole exchange runs two turns and ends as the fight ignites, which keeps the scene small enough to build well in the time you have.
+
+Characters
+
+Riven, the Hero (player character). Brave and direct, the first one through the door.
+
+Pell, the Hero's companion and sidekick. Quick with a joke and quicker with a dagger, loyal to the end.
+
+Adept Sereth, a fire cultist caster sworn to the Dragon Queen. Theatrical, calm, and genuinely dangerous.
+
+Two Cultist Thugs (minions). Hooded muscle guarding the altar. They react and move, but say little or nothing.
+
+ 
+Turn 1: The Approach (sets up the scene)
+
+Narrative: An abandoned warehouse in Larion's dockside quarter, all rotting crates and cold shadow. At its center, a crude altar to the Dragon Queen glows with banked coals. Adept Sereth feeds the flame a handful of crimson powder while two hooded thugs stand guard over him.
+
+Pell (whispering, nudges Riven, grinning): "Three of them, one creepy altar. So obviously we go in."
+
+Riven (draws her blade and steps into the firelight, calm): "Obviously."
+
+Narrative (focus shifts to the cultists): Sereth's head lifts at the scrape of their boots. The two thugs straighten and reach for the axes at their belts, but the adept raises a hand to hold them still.
+
+ 
+Turn 2: The Confrontation (a full round of interaction that ends the scene)
+
+Adept Sereth (turns slowly, a flame curling around his fingers, smiling): "Pilgrims. You walked a long way to kneel at the Queen's fire. Or to feed it. Either one suits me."
+
+Riven (levels her blade at the altar): "We came to put it out. Step away from the coals and nobody turns to ash today."
+
+Pell (already drifting sideways toward the thugs, spinning a dagger): "He means it. I'm the friendly one, and even I think you should run."
+
+Narrative (focus on the thugs and Sereth): The thugs answer for their master, hauling their axes free with a grunt. Sereth only laughs, low and delighted, and the coals flare at his back.
+
+Adept Sereth (slams his palm flat onto the altar, flames roaring upward): "Then burn for her."
+
+Note: the scene deliberately moves focus around, between the party and the cultists and between individual speakers, so your presentation layer has to handle shifting who holds attention. The two thugs stay near-silent on purpose. Show how your layer presents characters who are present and reacting but not speaking.
+
+
+Appendix B: Notes on scope
+This is intentionally one scene. We are not looking for a full dialog engine or a content library. A single well-presented scene, a clean default, at least one strong variant, and a JSON model a creator could actually author against will tell us everything we need.

@@ -1,0 +1,29 @@
+<!-- @dsCard group="Spacing" viewport="700x200" name="Scrim & Vignette" subtitle="Protection gradients that float UI over scene art" -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" />
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  html,body{margin:0}
+  body{background:var(--bg-app);padding:18px;font-family:var(--font-mono);display:flex;gap:16px}
+  .stage{flex:1;height:164px;border-radius:var(--radius-md);position:relative;overflow:hidden;background:
+    repeating-linear-gradient(135deg, #5a4632 0 14px, #6b5440 14px 28px)}
+  .lab{position:absolute;top:8px;left:10px;font-size:10px;color:var(--paper-100);z-index:2}
+  .g{position:absolute;inset:0}
+  .txt{position:absolute;left:12px;bottom:10px;font-family:var(--font-narrative);color:var(--paper-50);font-size:14px;z-index:2}
+</style></head>
+<body>
+  <div class="stage">
+    <div class="lab">scrim-bottom</div>
+    <div class="g" style="background:var(--scrim-bottom)"></div>
+    <div class="txt">readable over any art</div>
+  </div>
+  <div class="stage">
+    <div class="lab">scrim-vignette</div>
+    <div class="g" style="background:var(--scrim-vignette)"></div>
+  </div>
+  <div class="stage">
+    <div class="lab">surface-dialogue + blur</div>
+    <div class="g" style="background:var(--scrim-bottom)"></div>
+    <div style="position:absolute;left:14px;right:14px;bottom:12px;height:64px;border-radius:var(--radius-md);background:var(--surface-dialogue);backdrop-filter:blur(8px);border:1px solid var(--border-subtle);z-index:2"></div>
+  </div>
+</body></html>

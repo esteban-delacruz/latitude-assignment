@@ -1,0 +1,19 @@
+{
+  "id": "spotlight",
+  "name": "Tense Spotlight",
+  "blurb": "Stripped back and high-contrast. One speaker is spotlit against a darkened stage; everything else falls away. Display-size lines, hard cuts, cues hit hard.",
+  "layout": "spotlight",
+  "flow": "beat",
+  "background": { "style": "scene", "vignette": true, "tint": "#0a0705" },
+  "sprites": { "show": false },
+  "nameplate": { "show": true, "style": "overline" },
+  "dialogue": { "font": "display", "size": "2xl", "container": "bare", "reveal": "fade" },
+  "narration": { "treatment": "fullscreen", "font": "display", "size": "xl" },
+  "cues": { "display": "chips-strong", "position": "below" },
+  "choices": { "style": "list" },
+  "meters": { "show": false },
+  "chrome": { "show": true, "title": false },
+  "accentUsage": "mono",
+  "transition": { "type": "cut", "duration": 0 },
+  "advance": { "trigger": "click", "auto": false, "autoDelay": 2200 }
+}

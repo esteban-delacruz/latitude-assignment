@@ -1,0 +1,62 @@
+<!-- @dsCard group="Scene" viewport="1280x720" name="Playable Scene" subtitle="JSON-driven scene — switch presentation live via the Director (top-right)" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vignette — The Harbor, After</title>
+<link rel="stylesheet" href="../../styles.css" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg-scene); color: var(--text-primary); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
+  #stage { position: fixed; inset: 0; }
+  @keyframes vg-fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes vg-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes vg-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes vg-caret { 0%, 49% { opacity: 0.7; } 50%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+  .vg-loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-ui); font-size: var(--text-2xs); letter-spacing: var(--tracking-widest); text-transform: uppercase; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div id="stage"><div class="vg-loading">Loading scene…</div></div>
+<script type="text/babel" src="player/runtime.jsx"></script>
+<script type="text/babel" src="player/SceneFrame.jsx"></script>
+<script type="text/babel" src="player/ScenePlayer.jsx"></script>
+<script type="text/babel" data-presets="react">
+(async () => {
+  function ready() {
+    return new Promise((res) => {
+      (function chk() {
+        if (window.ScenePlayer && window.SceneFrame && window.VG && window.VignetteDesignSystem_e4f6d8) res();
+        else setTimeout(chk, 40);
+      })();
+    });
+  }
+  await ready();
+  const get = async (f) => { const r = await fetch("data/" + f); if (!r.ok) throw new Error(f + " (" + r.status + ")"); return r.json(); };
+  let content, vn, nar, spot;
+  try {
+    [content, vn, nar, spot] = await Promise.all([
+      get("scene.harbor.json"),
+      get("present.visual-novel.json"),
+      get("present.narrative.json"),
+      get("present.spotlight.json"),
+    ]);
+  } catch (e) {
+    document.getElementById("stage").innerHTML =
+      '<div class="vg-loading">Could not load scene JSON — ' + e.message + '. Serve this folder over http.</div>';
+    return;
+  }
+  const presentations = { "visual-novel": vn, "narrative": nar, "spotlight": spot };
+  ReactDOM.createRoot(document.getElementById("stage")).render(
+    <window.ScenePlayer content={content} presentations={presentations} />
+  );
+})();
+</script>
+</body>
+</html>

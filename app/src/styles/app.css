@@ -1,0 +1,134 @@
+/* ============================================================
+ * App entry stylesheet.
+ * Pulls the Vignette design-system tokens (palette, type, spacing,
+ * fonts) straight from /design-system so nothing is forked here, then
+ * adds only the global reset + scene keyframes the runtime references.
+ * ============================================================ */
+@import "../../../design-system/styles.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg-scene);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Scene motion vocabulary — referenced by the runtime via `animation`. */
+@keyframes vg-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes vg-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes vg-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes vg-caret {
+  0%, 49%   { opacity: 0.7; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes vg-advance {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50%      { transform: translateY(3px); opacity: 1; }
+}
+@keyframes vg-pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Expression-swap transitions, chosen by the action in the expression name. */
+/* strike — drawing a blade, raging: jabs in from the character's side + recoils */
+@keyframes vg-strike {
+  0%   { opacity: 0; transform: translateX(var(--strike-dir, -18px)) scale(1.05); }
+  55%  { opacity: 1; transform: translateX(3px) scale(1); }
+  72%  { transform: translateX(-4px); }
+  86%  { transform: translateX(2px); }
+  100% { transform: translateX(0) scale(1); }
+}
+/* cast — channeling fire: blooms up from a bright flash */
+@keyframes vg-cast {
+  0%   { opacity: 0; transform: scale(0.9) translateY(6px); filter: brightness(2.2); }
+  60%  { opacity: 1; filter: brightness(1.15); }
+  100% { transform: scale(1) translateY(0); filter: brightness(1); }
+}
+/* jolt — shock / surprise: a quick overshoot with a tilt */
+@keyframes vg-jolt {
+  0%   { opacity: 0; transform: scale(0.84) rotate(-2.5deg); }
+  50%  { opacity: 1; transform: scale(1.07) rotate(1.5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+/* soft — neutral settle */
+@keyframes vg-soft {
+  from { opacity: 0; transform: translateY(12px) scale(0.99); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Narrative / description reveal — text rises and sharpens from below. */
+@keyframes vg-text-rise {
+  from { opacity: 0; transform: translateY(22px); filter: blur(3px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* Prose manuscript — a freshly-added beat rises, unblurs and settles in,
+ * so the line reads as *arriving* rather than blinking into place. */
+@keyframes vg-beat-enter {
+  0%   { opacity: 0; transform: translateY(26px) scale(0.985); filter: blur(5px); }
+  60%  { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+/* The portrait beside a new beat eases up a touch behind the text. */
+@keyframes vg-portrait-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.9); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* The "continue" hint breathes gently — floor stays high enough to read. */
+@keyframes vg-breathe {
+  0%, 100% { opacity: 0.62; }
+  50%      { opacity: 0.95; }
+}
+
+/* Visually hidden, still read by assistive tech (live-region announcements). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Honor the OS reduced-motion setting in every mode (the runtime also
+ * switches typewriter reveals off when this is set). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}

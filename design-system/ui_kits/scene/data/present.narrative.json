@@ -1,0 +1,32 @@
+{
+  "$schema": "../scene.schema.md",
+  "id": "narrative",
+  "name": "Narrative",
+  "blurb": "Prose carries the moment, closer to interactive fiction. Portraits recede to small inline marks; beats accumulate as a readable manuscript that streams in.",
+  "layout": "prose",
+  "flow": "stream",
+  "background": { "style": "paper", "vignette": false, "tint": "#1c1610" },
+  "sprites": {
+    "show": false,
+    "scale": 0.4,
+    "dimInactive": false,
+    "enter": "fade"
+  },
+  "nameplate": { "show": true, "style": "inline" },
+  "dialogue": {
+    "font": "narrative",
+    "size": "lg",
+    "container": "bare",
+    "insetPortrait": true,
+    "reveal": "fade",
+    "revealSpeed": 0
+  },
+  "narration": { "treatment": "inline", "font": "narrative", "size": "base" },
+  "cues": { "display": "inline", "position": "after" },
+  "choices": { "style": "prose" },
+  "meters": { "show": false, "placement": "top" },
+  "chrome": { "show": true, "title": true },
+  "accentUsage": "full",
+  "transition": { "type": "fade", "duration": 520 },
+  "advance": { "trigger": "click", "auto": false, "autoDelay": 0 }
+}

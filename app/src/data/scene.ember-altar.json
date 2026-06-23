@@ -1,0 +1,322 @@
+{
+  "id": "ember-altar",
+  "act": "Act I",
+  "title": "The Ember Altar",
+  "player": "riven",
+  "start": "b1",
+  "background": "/assets/altar-background.png",
+  "backgroundVideo": "background.mp4",
+  "meters": [
+    {
+      "id": "tension",
+      "label": "Tension",
+      "value": 22,
+      "max": 100
+    }
+  ],
+  "characters": {
+    "riven": {
+      "name": "Riven",
+      "title": "The Hero",
+      "accent": "amber",
+      "side": "party",
+      "sprite": {
+        "cutout": true,
+        "portraits": {
+          "neutral": "riven/riven-neutral.png",
+          "combat": "riven/riven-combat.png",
+          "glare": "riven/riven-glare.png",
+          "angry": "riven/riven-angry.png",
+          "crossed": "riven/riven-crossed.png",
+          "sidelong": "riven/riven-sidelong.png"
+        }
+      }
+    },
+    "pell": {
+      "name": "Pell",
+      "title": "Companion",
+      "accent": "rose",
+      "side": "party",
+      "sprite": {
+        "cutout": true,
+        "portraits": {
+          "smile": "pell/pell-smile.png",
+          "grin": "pell/pell-grin.png",
+          "stern": "pell/pell-stern.png",
+          "draw": "pell/pell-draw.png",
+          "dual_wield": "pell/pell-dual-wield.png",
+          "shock": "pell/pell-shock.png"
+        }
+      }
+    },
+    "sereth": {
+      "name": "Adept Sereth",
+      "title": "Fire Cultist",
+      "accent": "violet",
+      "side": "foe",
+      "sprite": {
+        "cutout": true,
+        "portraits": {
+          "casting": "sereth/sereth-casting.png",
+          "composed": "sereth/sereth-composed.png",
+          "smirk": "sereth/sereth-smirk.png",
+          "fierce": "sereth/sereth-fierce.png",
+          "manic": "sereth/sereth-manic.png",
+          "rage": "sereth/sereth-rage.png"
+        }
+      }
+    },
+    "thug1": {
+      "name": "Cultist Thug",
+      "title": "Minion",
+      "accent": "teal",
+      "side": "foe",
+      "silent": true,
+      "sprite": {
+        "cutout": true,
+        "portraits": {
+          "default": "minion/minion-idle.png"
+        }
+      }
+    },
+    "thug2": {
+      "name": "Cultist Thug",
+      "title": "Minion",
+      "accent": "teal",
+      "side": "foe",
+      "silent": true,
+      "sprite": {
+        "cutout": true,
+        "portraits": {
+          "default": "minion/minion-idle.png"
+        }
+      }
+    }
+  },
+  "beats": [
+    {
+      "id": "b1",
+      "type": "narration",
+      "cast": {
+        "sereth": "casting"
+      },
+      "text": "An abandoned warehouse in Larion’s dockside quarter, all rotting crates and cold shadow. At its center, a crude altar to the Dragon Queen glows with banked coals. Adept Sereth feeds the flame a handful of crimson powder while two hooded thugs stand guard over him.",
+      "next": "b2"
+    },
+    {
+      "id": "b2",
+      "type": "dialogue",
+      "speaker": "pell",
+      "portrait": "grin",
+      "cues": [
+        {
+          "label": "whispers, nudges Riven",
+          "kind": "mannerism"
+        },
+        {
+          "label": "grinning",
+          "kind": "emotion"
+        }
+      ],
+      "text": "“Three of them, one creepy altar. So obviously we go in.”",
+      "next": "b3"
+    },
+    {
+      "id": "b3",
+      "type": "dialogue",
+      "speaker": "riven",
+      "portrait": "combat",
+      "set": {
+        "tension": 30
+      },
+      "cues": [
+        {
+          "label": "draws her blade",
+          "kind": "movement"
+        },
+        {
+          "label": "steps into the firelight",
+          "kind": "movement"
+        }
+      ],
+      "text": "“Obviously.”",
+      "next": "b4"
+    },
+    {
+      "id": "b4",
+      "type": "narration",
+      "cast": {
+        "sereth": "composed"
+      },
+      "react": {
+        "thug1": "reaches for its axe",
+        "thug2": "hand to its belt"
+      },
+      "set": {
+        "tension": 38
+      },
+      "text": "Sereth’s head lifts at the scrape of their boots. The two thugs straighten and reach for the axes at their belts, but the adept raises a hand to hold them still.",
+      "next": "b5"
+    },
+    {
+      "id": "b5",
+      "type": "dialogue",
+      "speaker": "sereth",
+      "portrait": "smirk",
+      "set": {
+        "tension": 50
+      },
+      "cues": [
+        {
+          "label": "turns slowly",
+          "kind": "movement"
+        },
+        {
+          "label": "a flame curls round his fingers",
+          "kind": "lighting",
+          "strong": true
+        },
+        {
+          "label": "smiling",
+          "kind": "emotion"
+        }
+      ],
+      "text": "“Pilgrims. You walked a long way to kneel at the Queen’s fire. Or to feed it. Either one suits me.”",
+      "next": "b6"
+    },
+    {
+      "id": "b6",
+      "type": "choice",
+      "speaker": "riven",
+      "prompt": "How does Riven answer?",
+      "options": [
+        {
+          "id": "parley",
+          "label": "“We came to put it out. Step away from the coals and nobody turns to ash today.”",
+          "hint": "HOLD THE LINE",
+          "tone": "neutral",
+          "goto": "b7_parley"
+        },
+        {
+          "id": "press",
+          "label": "“The Dragon Queen is done feeding on this city. Starting with you.”",
+          "hint": "PRESS · risky",
+          "tone": "risk",
+          "effects": {
+            "tension": 16
+          },
+          "goto": "b7_press"
+        },
+        {
+          "id": "silent",
+          "label": "Say nothing. Let the blade answer — advance on the altar.",
+          "hint": "BOLD",
+          "tone": "bold",
+          "effects": {
+            "tension": 8
+          },
+          "goto": "b7_press"
+        }
+      ]
+    },
+    {
+      "id": "b7_parley",
+      "type": "dialogue",
+      "speaker": "riven",
+      "portrait": "combat",
+      "set": {
+        "tension": 48
+      },
+      "cues": [
+        {
+          "label": "levels her blade at the altar",
+          "kind": "movement"
+        }
+      ],
+      "text": "“We came to put it out. Step away from the coals and nobody turns to ash today.”",
+      "next": "b8"
+    },
+    {
+      "id": "b7_press",
+      "type": "dialogue",
+      "speaker": "riven",
+      "portrait": "glare",
+      "set": {
+        "tension": 66
+      },
+      "cues": [
+        {
+          "label": "levels her blade at the altar",
+          "kind": "movement"
+        },
+        {
+          "label": "voice flat",
+          "kind": "emotion"
+        }
+      ],
+      "text": "“Step away from the coals. We’re putting this out — the quiet way or the loud one. Your call.”",
+      "next": "b8"
+    },
+    {
+      "id": "b8",
+      "type": "dialogue",
+      "speaker": "pell",
+      "portrait": "dual_wield",
+      "react": {
+        "thug1": "shifts its grip",
+        "thug2": "watches Pell"
+      },
+      "cues": [
+        {
+          "label": "drifts sideways toward the thugs",
+          "kind": "movement"
+        },
+        {
+          "label": "spinning a dagger",
+          "kind": "gesture"
+        }
+      ],
+      "text": "“She means it. I’m the friendly one, and even I think you should run.”",
+      "next": "b9"
+    },
+    {
+      "id": "b9",
+      "type": "narration",
+      "cast": {
+        "sereth": "manic"
+      },
+      "react": {
+        "thug1": "hauls its axe free",
+        "thug2": "hauls its axe free"
+      },
+      "set": {
+        "tension": 84
+      },
+      "text": "The thugs answer for their master, hauling their axes free with a grunt. Sereth only laughs, low and delighted, and the coals flare at his back.",
+      "next": "b10"
+    },
+    {
+      "id": "b10",
+      "type": "dialogue",
+      "speaker": "sereth",
+      "portrait": "rage",
+      "set": {
+        "tension": 100
+      },
+      "cues": [
+        {
+          "label": "slams his palm onto the altar",
+          "kind": "movement",
+          "strong": true
+        },
+        {
+          "label": "flames roar upward",
+          "kind": "lighting",
+          "strong": true
+        }
+      ],
+      "text": "“Then burn for her.”",
+      "next": null
+    }
+  ]
+}

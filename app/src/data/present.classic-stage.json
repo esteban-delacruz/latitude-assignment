@@ -1,0 +1,19 @@
+{
+  "id": "classic-stage",
+  "name": "Classic Stage",
+  "blurb": "The default. Both clusters flank an atmospheric stage; the speaker glows, the rest dim. Blurred dialogue panel, cue chips, deliberate typewriter pacing.",
+  "layout": "stage",
+  "flow": "beat",
+  "background": { "style": "scene", "vignette": true, "tint": "#2c2233" },
+  "sprites": { "show": true, "scale": 1, "dimInactive": true, "enter": "fade-rise" },
+  "nameplate": { "show": true, "style": "plate" },
+  "dialogue": { "font": "narrative", "size": "lg", "container": "panel", "reveal": "typewriter", "revealSpeed": 42 },
+  "narration": { "treatment": "block", "font": "narrative", "size": "xl", "reveal": "rise" },
+  "cues": { "display": "chips", "position": "above" },
+  "choices": { "style": "list" },
+  "meters": { "show": true, "placement": "top" },
+  "chrome": { "show": true, "title": true },
+  "accentUsage": "full",
+  "transition": { "type": "fade", "duration": 420 },
+  "advance": { "trigger": "click", "auto": false, "autoDelay": 2600 }
+}
