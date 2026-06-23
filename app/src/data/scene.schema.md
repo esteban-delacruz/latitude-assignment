@@ -168,3 +168,107 @@ every mode stays on-brand and legible. Anything omitted inherits a safe default.
 > **Deferred:** a `letterbox` layout (film bars, dialogue in the margin) is
 > planned as a fourth variant; the model already accommodates it as another
 > closed `layout` value.
+
+---
+
+## 3. Author your own
+
+### A) Write a scene
+
+This is a **complete, runnable** scene — copy it to `src/data/scene.my-scene.json`.
+It uses no image assets: characters without a `sprite` render as a tinted-initial
+monogram, so you can start writing before you have art.
+
+```jsonc
+{
+  "id": "lamp-room",
+  "act": "Prologue",
+  "title": "The Lamp Room",
+  "player": "ada",                 // the character the player embodies
+  "start": "b1",                   // first beat
+  "characters": {
+    "ada": { "name": "Ada", "accent": "amber",  "side": "party" },
+    "vex": { "name": "Vex", "accent": "violet", "side": "foe" }
+  },
+  "beats": [
+    { "id": "b1", "type": "narration",
+      "text": "A single lamp throws long shadows across the records room.",
+      "next": "b2" },
+
+    { "id": "b2", "type": "dialogue", "speaker": "vex",
+      "text": "“You shouldn’t have come alone.”",
+      "cues": [{ "label": "steps out of the dark", "kind": "movement" }],
+      "next": "b3" },
+
+    { "id": "b3", "type": "choice", "speaker": "ada",
+      "prompt": "How does Ada answer?",
+      "options": [
+        { "id": "calm",  "label": "“Lower the knife and we talk.”", "tone": "neutral", "goto": "b4_calm" },
+        { "id": "press", "label": "“Then neither should you.”",     "tone": "risk",    "goto": "b4_press" }
+      ] },
+
+    { "id": "b4_calm",  "type": "dialogue", "speaker": "vex",
+      "text": "“…Talk, then. Quickly.”", "next": null },
+
+    { "id": "b4_press", "type": "dialogue", "speaker": "vex",
+      "text": "“Brave. Let’s see how long that lasts.”", "next": null }
+  ]
+}
+```
+
+Rules you can rely on while authoring:
+- Every `next` / `goto` must name a real beat `id`; use `"next": null` to end.
+- `accent` is a role (`amber | rose | violet | teal | sage | azure`); `side` is
+  `party | foe`. Unknown values fall back safely rather than breaking.
+- To give a character art, add `"sprite": { "cutout": true, "portraits": {
+  "neutral": "ada/ada-neutral.png", "rage": "ada/ada-rage.png" } }` under the
+  character (paths relative to `src/assets/`), then reference an expression on a
+  beat with `"portrait": "rage"`. The first expression listed is the idle pose.
+- Optional extras: seed `meters` on the scene and nudge them per beat with
+  `set` / option `effects`; change a non-speaker's face with `cast`; give a
+  silent character a stage-direction with `react`.
+
+### B) Write a presentation
+
+The smallest presentation that renders the stage with figures:
+
+```jsonc
+{
+  "id": "my-mode",
+  "name": "My Mode",
+  "layout": "stage",            // stage | prose | spotlight
+  "sprites": { "show": true }   // stage layouts need this to place figures
+}
+```
+
+Everything you omit inherits a safe default (typewriter dialogue, name plates,
+cue chips, cross-fades, click-to-advance), so you only specify what you want to
+change. Re-skinning is just turning dials — e.g. `"accentUsage": "mono"`,
+`"dialogue": { "reveal": "instant" }`, `"transition": { "type": "cut" }`. See the
+three shipped presets for fuller examples; the field menu is in §2 above.
+
+### C) Wire them up
+
+Register your files in [`src/main.tsx`](../main.tsx):
+
+```ts
+import myScene from "./data/scene.my-scene.json";
+import myMode  from "./data/present.my-mode.json";
+
+const content = myScene as unknown as SceneContent;
+
+// Key order = Director menu order.
+const presentations: Record<string, Presentation> = {
+  "my-mode": myMode as unknown as Presentation,
+  // …keep or drop the shipped presets as you like
+};
+```
+
+The mode shown on load is `initialPresentId` on the `<ScenePlayer>` (a few lines
+down) — point it at your key (`initialPresentId="my-mode"`); if it doesn't match
+a key, it falls back to the first one in the map.
+
+Run `npm run dev` and your scene plays in your mode, switchable against any other
+registered presentation via the Director. Content and presentation stay fully
+independent: the same `scene.my-scene.json` plays in `stage`, `prose`, or
+`spotlight` with no edits to a single line of writing.
