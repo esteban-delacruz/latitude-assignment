@@ -6,6 +6,8 @@ creator can reshape that presentation without touching the content. The same
 scene (*The Ember Altar*, from the brief) renders through three very different
 presentations, all driven by JSON.
 
+<img width="1251" height="758" alt="Capture" src="https://github.com/user-attachments/assets/4497ebc2-7ff7-4806-b597-bb0b715c58ed" />
+
 ## Run it
 
 ```bash
